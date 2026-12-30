@@ -30,7 +30,24 @@
     "side": "home"
    },
    "unit": "GOLES EN LIGA",
-   "shot": "net"
+   "shot": "net",
+   "sw": 2.45,
+   "shots": [
+    {
+     "at": 0,
+     "src": "Raphinha_Brazil_V_Morocco_13_June_2026_133.jpg",
+     "cut": "Raphinha_Brazil_V_Morocco_13_June_2026_133_cut.png",
+     "fy": 0.5,
+     "z0": 1.0,
+     "z1": 1.08
+    },
+    {
+     "at": 0.56,
+     "src": "Espanyolfans.JPG",
+     "z0": 1.1,
+     "z1": 1.25
+    }
+   ]
   },
   {
    "id": "match",
@@ -41,7 +58,13 @@
     "SÁBADO 2 ENERO",
     "21:00 · RCDE STADIUM"
    ],
-   "shot": "aerial"
+   "shot": "aerial",
+   "shots": [
+    {
+     "at": 0,
+     "src": "Espanyolfans.JPG"
+    }
+   ]
   },
   {
    "id": "barca",
@@ -64,7 +87,13 @@
      18
     ]
    ],
-   "shot": "run"
+   "shot": "run",
+   "shots": [
+    {
+     "at": 0,
+     "src": "Espanyolfans.JPG"
+    }
+   ]
   },
   {
    "id": "wall",
@@ -76,7 +105,13 @@
    "n": 1,
    "foot": "GOL ENCAJADO POR PARTIDO",
    "shot": "goal",
-   "sub": "17 GOLES · 17 JORNADAS"
+   "sub": "17 GOLES · 17 JORNADAS",
+   "shots": [
+    {
+     "at": 0,
+     "src": "Espanyolfans.JPG"
+    }
+   ]
   },
   {
    "id": "news",
@@ -97,7 +132,24 @@
      0
     ]
    ],
-   "shot": "low"
+   "shot": "low",
+   "sw": 0.36,
+   "shots": [
+    {
+     "at": 0,
+     "src": "Lamine_Yamal_Argentina_v_Spain_19_July_2026_319.jpg",
+     "cut": "Lamine_Yamal_Argentina_v_Spain_19_July_2026_319_cut.png",
+     "z0": 1.0,
+     "z1": 1.06
+    },
+    {
+     "at": 0.36,
+     "src": "Joan_Garcia_France_v_Spain_7.24.26_031.jpg",
+     "cut": "Joan_Garcia_France_v_Spain_7.24.26_031_cut.png",
+     "z0": 1.0,
+     "z1": 1.08
+    }
+   ]
   },
   {
    "id": "last",
@@ -116,7 +168,13 @@
      0.82
     ]
    ],
-   "shot": "net2"
+   "shot": "net2",
+   "shots": [
+    {
+     "at": 0,
+     "src": "Espanyolfans.JPG"
+    }
+   ]
   },
   {
    "id": "streak",
@@ -126,7 +184,13 @@
    "a": 2009,
    "b": 2027,
    "title": "SIN GANAR EL DERBI EN LIGA",
-   "shot": "aerial2"
+   "shot": "aerial2",
+   "shots": [
+    {
+     "at": 0,
+     "src": "Espanyolfans.JPG"
+    }
+   ]
   },
   {
    "id": "cta",
@@ -134,7 +198,13 @@
    "cap": "¿Se acaba la maldición, o cae otra vez? Déjame tu marcador en los comentarios.",
    "type": "predict",
    "title": "¿TU MARCADOR?",
-   "shot": "run2"
+   "shot": "run2",
+   "shots": [
+    {
+     "at": 0,
+     "src": "Espanyolfans.JPG"
+    }
+   ]
   }
  ],
  "gk": {

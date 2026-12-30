@@ -1,10 +1,11 @@
 import { K, G, W, H, INK, txt, ink, circ, pop, smooth, clamp, lerp, rnd, P } from './core.mjs';
 import { STY, bike, mamie, mamieHead, runner, taxi, minibus, truck, goat, face, helmet } from './actors.mjs';
 import { world, foreground, puffs, scroll, setScroll, VEL } from './world.mjs';
-export const DUR = 37, FPS = 60;
+export const SPEED = 1.3; // tempo de l'action (audio.py utilise la même valeur)
+const END = 38.2; export const DUR = END / SPEED, FPS = 60;
 // Ralenti dramatique quand Mamie double (30.5 -> 31.6)
 const slow = t => t < 30.5 ? 0 : Math.min(t - 30.5, 1.1) * .62;
-setScroll(t => VEL * (t - slow(t)) + (t > 31.6 ? (t - 31.6) * 420 : 0));
+setScroll(t => VEL * (t - slow(t)) + (t > 31.6 ? (t - 31.6) * 650 : 0));
 const Gy = 1262, Ly = 1112, R = d => d * Math.PI / 180, rot = (t, r = 80) => scroll(t) / r;
 const wob = (t, a = 1, k = 0) => (Math.sin(t * 5.3 + k) * 1.6 + Math.sin(t * 11.7 + k) * .7) * a;
 function gauge(c, x, y, s, a, t, t0, col) { // angle en direct
@@ -19,7 +20,8 @@ function plate(c, n, name, col, t, t0, t1) { // carte du pilote
 }
 function bubble(c, s, x, y, size, t, t0, t1, o = {}) { const k = pop(t, t0, .22) * (1 - smooth(t, t1 - .12, t1)); if (k > .01) txt(c, s, x, y, size, { sc: k * (1 + (o.shake ? rnd(Math.floor(t * 30)) * .06 : 0)), rot: o.rot || -.08, fill: o.fill || '#ffe14a' }); }
 const heads = (c, x, y, i, s, t) => { c.save(); c.translate(x, y); c.scale(s, s); if (i === 3) mamieHead(c, true); else helmet(c, [STY.red, STY.green, STY.orange][i], 'happy'); c.restore(); };
-export function draw(c, t) {
+export function draw(c, tOut) {
+  const t = tOut * SPEED;
   G.t = t; G.boil = Math.floor(t * 9) % 4; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#d9824a'; c.fillRect(0, 0, W, H); c.save();
   // --- caméra
   const z = K(t, [0, 1.16, .5, 1.05, 2.4, 1, 13.2, 1, 13.5, 1.05, 14.6, 1, 21.3, 1, 21.55, 1.1, 22.6, 1.03, 26.4, 1, 28.3, 1, 28.9, 1.04, 30.4, 1.08, 30.9, 1.13, 31.5, 1.15, 32.2, 1.02, 33.6, 1, 37, 1]);
@@ -69,9 +71,9 @@ export function draw(c, t) {
       bike(c, { x, y, s: S, ang: a, rot: rt + i, sty, eyes: sc ? 'wow' : 'happy', look: lookB ? -1 : 1, hands: t < 28.6 && i === 1 ? 'up' : 'bars' }); }
     // Mamie
     if (t > 28.7) {
-      const kx = [28.7, -560, 29.7, 170, 30.4, 210, 30.9, 400, 31.6, 500, 32.3, 520, 34, 510, 36.2, 500, 36.75, 510, 37, 560], x = K(t, kx), a = R(K(t, [28.7, 2, 30.35, 2, 30.45, -3, 30.85, 60, 31.6, 74, 32.4, 80, 32.9, 88, 34, 84, 36.2, 78, 37, 60]) + wob(t, t > 30.4 ? .8 : .15)), s = 1.2;
-      gauge(c, x, Gy + 24, s * .98, a, t, 31, '#ff7ad9'); puffs(c, t, 28.8, 37, b => [K(b, kx) - 20, Gy + 26], t > 30.4 ? { r: 46, rate: 34 } : { r: 16, rate: 9, col: '#e8e4dc' });
-      if (t > 32.8) puffs(c, t, 32.8, 37, b => [x - 80, Gy + 6], { spark: 1, rate: 60, life: .4, drag: .3 });
+      const kx = [28.7, -560, 29.7, 170, 30.4, 210, 30.9, 400, 31.6, 500, 32.3, 520, 34, 510, 37.4, 500, 37.95, 510, 38.2, 560], x = K(t, kx), a = R(K(t, [28.7, 2, 30.35, 2, 30.45, -3, 30.85, 60, 31.6, 74, 32.4, 80, 32.9, 88, 34, 84, 37.4, 78, 38.2, 60]) + wob(t, t > 30.4 ? .8 : .15)), s = 1.2;
+      gauge(c, x, Gy + 24, s * .98, a, t, 31, '#ff7ad9'); puffs(c, t, 28.8, 39, b => [K(b, kx) - 20, Gy + 26], t > 30.4 ? { r: 46, rate: 34 } : { r: 16, rate: 9, col: '#e8e4dc' });
+      if (t > 32.8) puffs(c, t, 32.8, 39, b => [x - 80, Gy + 6], { spark: 1, rate: 60, life: .4, drag: .3 });
       mamie(c, { x, y: Gy + 24, s, ang: a, rot: rt * 1.3, shades: t > 30.15, wave: t > 29.3 && t < 30.05, flame: t > 30.4 ? .8 + .3 * Math.sin(t * 25) : 0, bleat: t > 30.9 && t < 31.6 || t > 32.9 && t < 33.5, nod: t < 30 ? Math.sin(t * 9) * .05 : 0 });
       bubble(c, 'teuf teuf teuf', 400, 690, 72, t, 28.95, 29.45, { fill: '#fff' }); bubble(c, 'COUCOU !', 560, 690, 96, t, 29.45, 30.2, { rot: .06, fill: '#ff9be0' }); 
     }
@@ -87,5 +89,5 @@ export function draw(c, t) {
     const p = pop(t, 34.4); txt(c, 'DIS-LE EN COMMENTAIRE', 510, 620, 72, { sc: p, ow: 15 });
   }
   // raccord de boucle : balayage rapide
-  const e = smooth(t, DUR - .22, DUR); if (e > 0) { c.fillStyle = '#fff'; c.globalAlpha = e * .9; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
+  const e = smooth(t, END - .22, END); if (e > 0) { c.fillStyle = '#fff'; c.globalAlpha = e * .9; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
 }

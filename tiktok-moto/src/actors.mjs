@@ -92,7 +92,7 @@ export function wheel(c, x, y, r, rot, o = {}) {
   circ(c, 0, 0, r * .7, o.bg || '#6a6670', 4.5); circ(c, 0, 0, r * .66, null, r * .09, o.rim || '#e33');
   c.save(); c.rotate(rot); const n = o.n || 5; c.strokeStyle = o.rim || '#e33'; c.lineCap = 'round';
   if (o.spokes) { c.strokeStyle = '#ded9d0'; c.lineWidth = 2.4; for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(6, 6); c.lineTo(r * .62, 0); c.stroke(); } }
-  else for (let i = 0; i < n; i++) { c.rotate(Math.PI * 2 / n); c.lineWidth = r * .13; c.beginPath(); c.moveTo(r * .12, 0); c.lineTo(r * .62, 0); c.stroke(); }
+  else for (let g = 0; g < 3; g++) { c.save(); c.rotate(-g * .16); c.globalAlpha = [1, .45, .2][g]; for (let i = 0; i < n; i++) { c.rotate(Math.PI * 2 / n); c.lineWidth = r * .13; c.beginPath(); c.moveTo(r * .12, 0); c.lineTo(r * .62, 0); c.stroke(); } c.restore(); }
   c.restore();
   c.fillStyle = 'rgba(255,255,255,.13)'; c.beginPath(); c.arc(0, 0, r * .62, rot * .3, rot * .3 + 1.1); c.lineTo(0, 0); c.fill();
   if (!o.car) circ(c, 0, 0, r * .34, '#c9c6c2', 3); circ(c, 0, 0, r * .16, '#3c3a42', 3.5); c.restore();

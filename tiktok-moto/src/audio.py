@@ -2,15 +2,17 @@
 import numpy as np, sys, os
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
-SR = 44100; DUR = 37; N = SR * DUR; T = np.arange(N) / SR; R = np.random.default_rng(7)
+SR = 44100; SPEED = 1.3; END = 38.2; N = int(SR * END / SPEED); T = np.arange(N) / SR  # les temps ci-dessous sont en temps d'action, divisés par SPEED
+at = lambda t: int(t / SPEED * SR)
+R = np.random.default_rng(7)
 HERE = os.path.dirname(os.path.abspath(__file__)); out = sys.argv[1]
 def flt(x, f, kind='low', o=2): return sosfilt(butter(o, f, kind, fs=SR, output='sos'), x)
-def curve(k): return np.interp(T, k[::2], k[1::2])
+def curve(k): return np.interp(T * SPEED, k[::2], k[1::2])
 def smoothc(k, w=.06): n = int(w * SR); return np.convolve(curve(k), np.ones(n) / n, 'same')
 class Bus:
     def __init__(s): s.b = np.zeros((N, 2))
     def add(s, x, t, g=1, pan=0):
-        i = int(t * SR); x = x[:max(0, N - i)] * g; a = (pan + 1) * np.pi / 4; s.b[i:i + len(x), 0] += x * np.cos(a) * 1.41; s.b[i:i + len(x), 1] += x * np.sin(a) * 1.41
+        i = at(t); x = x[:max(0, N - i)] * g; a = (pan + 1) * np.pi / 4; s.b[i:i + len(x), 0] += x * np.cos(a) * 1.41; s.b[i:i + len(x), 1] += x * np.sin(a) * 1.41
 eng, sfx, mus = Bus(), Bus(), Bus()
 # ---------- moteurs ----------
 def engine(rpm, vol, cyl, seed, res=(180, 520, 1400), rough=.35, dirt=2.2, pan=None):
@@ -57,7 +59,7 @@ def slide(f0, f1, d): t = t_(d); f = f0 * (f1 / f0) ** (t / d); return np.sin(2 
 sfx.add(slide(500, 1500, .6), 13.72, .16, .3); sfx.add(slide(1500, 420, .65), 14.35, .16, .3)
 def horn(d):
     t = t_(d); x = sum(np.tanh(3 * np.sin(2 * np.pi * f * t + .6 * np.sin(2 * np.pi * 2 * f * t))) for f in (233, 294, 349)); e = np.minimum(1, t * 40) * np.minimum(1, (d - t) * 18); return flt(x, 3200) * e / 3
-sfx.add(horn(.28), 21.3, .62, .3); sfx.add(horn(.62), 21.65, .62, .3)
+sfx.add(horn(.28), 21.3, .62, .3); sfx.add(horn(.6), 21.72, .62, .3)
 sfx.add(slide(1300, 260, .42), 21.5, .2); 
 for i in range(23): t = t_(.05); sfx.add(np.sin(2 * np.pi * (170 + 60 * (i % 2)) * t) * np.exp(-t * 60) + click() * .35, 22.0 + i * .098, .5, -.2 + .15 * (i % 2))
 sfx.add(slide(300, 1100, .25), 24.2, .2); sfx.add(bang(.15), 24.55, .3)
@@ -69,13 +71,13 @@ wh = load('whoosh-3')[:int(1.2 * SR)]; wh = wh * np.linspace(1, 0, len(wh))
 for t, p in ((2.0, -.5), (2.8, 0), (7.2, .5), (8.4, 0), (16.8, .6), (17.6, 0), (26.3, .6), (30.85, 0), (33.2, 0)): sfx.add(wh, t, .4, p)
 for i in range(4): t = t_(.14); sfx.add(np.sin(2 * np.pi * 440 * 2 ** ([0, 3, 7, 12][i] / 12) * 2 * t) * np.exp(-t * 26), 33.55 + i * .16, .35, -.4 + i * .27)
 # étincelles
-for a, b in ((4.4, 6.3), (32.8, 37)): i, j = int(a * SR), int(b * SR); n = flt(R.standard_normal(j - i), 5200, 'high') * (.05 + .09 * (np.convolve(R.random(j - i) > .9995, np.exp(-np.arange(2000) / 500), 'same'))); sfx.b[i:j] += n[:, None] * .5
+for a, b in ((4.4, 6.3), (32.8, 38.2)): i, j = at(a), min(N, at(b)); n = flt(R.standard_normal(j - i), 5200, 'high') * (.05 + .09 * (np.convolve(R.random(j - i) > .9995, np.exp(-np.arange(2000) / 500), 'same'))); sfx.b[i:j] += n[:, None] * .5
 # disque rayé + klaxon mobylette
 t = t_(.5); f = 900 * np.abs(np.sin(2 * np.pi * 3.2 * t)) + 80; sfx.add((np.sin(2 * np.pi * np.cumsum(f) / SR) * .5 + flt(R.standard_normal(len(t)), (700, 4000), 'band') * np.abs(np.sin(2 * np.pi * 3.2 * t))) * np.exp(-t * 4), 28.62, .6)
 sfx.add(load('bicycle_horn-1')[:int(.9 * SR)], 29.45, .55, -.3); lau = load('laugh-1'); sfx.add(lau[:int(2.4 * SR)], 22.6, .32, .4); sfx.add(lau[:int(2.4 * SR)], 34.6, .28, .2)
 t = t_(.42); sfx.add(flt(R.standard_normal(len(t)), (900, 6000), 'band') * (t / .42) ** 3, 30.08, .7)
-# ---------- musique : afro-funk 128 BPM, la mineur pentatonique ----------
-B = 60 / 128; note = lambda n: 440 * 2 ** ((n - 69) / 12)
+# ---------- musique : afro-funk 140 BPM, la mineur pentatonique ----------
+B = 60 / 140 * SPEED; note = lambda n: 440 * 2 ** ((n - 69) / 12)
 def kick(): t = t_(.3); return np.tanh(1.8 * np.sin(2 * np.pi * (48 * t + 9 * (1 - np.exp(-t * 32)))) * np.exp(-t * 10))
 def clap(): t = t_(.2); n = flt(R.standard_normal(len(t)), (900, 4500), 'band'); return n * (np.exp(-t * 26) + (t < .012) * 1.2 + ((t > .018) & (t < .03)) * 1.0)
 def shk(g): t = t_(.06); return flt(R.standard_normal(len(t)), 6500, 'high') * np.exp(-t * 60) * g
@@ -91,7 +93,7 @@ def play(t0, t1, lev):
     while t0 + i * B / 4 < t1 - .02:
         s = i % 16; b = i // 16; t = t0 + i * B / 4 + (B / 4 * .1 if i % 2 else 0); L = lev(t)
         if s % 4 == 0:
-            mus.add(CK, t, .85); k = int(t * SR); e = 1 - .55 * np.exp(-np.arange(int(.25 * SR)) / SR * 14); m = min(len(e), N - k); duck[k:k + m] = np.minimum(duck[k:k + m], e[:m])
+            mus.add(CK, t, .85); k = at(t); e = 1 - .55 * np.exp(-np.arange(int(.25 * SR)) / SR * 14); m = min(len(e), N - k); duck[k:k + m] = np.minimum(duck[k:k + m], e[:m])
         if s in (4, 12): mus.add(CC, t, .55)
         if s in (3, 6, 10, 14) and L > 1: mus.add(CR, t, .5, .5)
         mus.add(CS if s % 4 == 2 else CR, t, .32, .25)
@@ -101,9 +103,9 @@ def play(t0, t1, lev):
         if n and L > 0: mus.add(log(n + 12), t, .5)
         if L > 2 and RIFF[(b + 1) % 2][s]: mus.add(cow(RIFF[(b + 1) % 2][s] + 0), t, .3, .15)
         i += 1
-play(0, 28.62, lambda t: 1 if t < 8.4 else 2); play(30.5, 37, lambda t: 3)
-i, j = int(28.4 * SR), int(28.62 * SR); mus.b[i:j] *= np.linspace(1, .2, j - i)[:, None]; mus.b[j:int(30.5 * SR)] = 0
-cr = load('crickets-1')[:int(1.7 * SR)]; sfx.add(cr * np.minimum(1, np.linspace(0, 6, len(cr))) * np.minimum(1, np.linspace(6, 0, len(cr))), 28.75, .3, .4)
+play(0, 28.62, lambda t: 1 if t < 8.4 else 2); play(30.5, 38.2, lambda t: 3)
+i, j = at(28.4), at(28.62); mus.b[i:j] *= np.linspace(1, .2, j - i)[:, None]; mus.b[j:at(30.5)] = 0
+cr = load('crickets-1')[:int(1.3 * SR)]; sfx.add(cr * np.minimum(1, np.linspace(0, 6, len(cr))) * np.minimum(1, np.linspace(6, 0, len(cr))), 28.75, .3, .4)
 # ---------- mix ----------
 ir = R.standard_normal(int(.5 * SR)) * np.exp(-np.arange(int(.5 * SR)) / SR * 11)
 def rev_(b, g): return b + g * np.stack([fftconvolve(flt(b[:, c], 300, 'high'), ir)[:N] / 14 for c in (0, 1)], 1)

@@ -1,6 +1,6 @@
 // Décor en parallaxe : matin -> plein soleil -> coucher de soleil
 import { createCanvas, P, ink, circ, limb, txt, K, G, W, H, INK, DK, LT, rnd, mix, clamp } from './core.mjs';
-export const VEL = 1150; // px/s
+export const VEL = 1850; // px/s
 export const scroll = t => SCR(t); let SCR = t => t * VEL; export const setScroll = f => { SCR = f; };
 const C3 = (t, a, b, d) => t < 17 ? mix(a, b, clamp(t / 17)) : mix(b, d, clamp((t - 17) / 11));
 function tile(c, f, gap, sc, draw, seed = 0) { const o = sc * f, i0 = Math.floor((o - 500) / gap), i1 = Math.ceil((o + W + 500) / gap); for (let i = i0; i <= i1; i++) draw(i * gap - o + rnd(i + seed) * gap * .3, i); }
@@ -41,7 +41,7 @@ export function world(c, t, face, o = {}) {
 export function foreground(c, t) {
   const s = scroll(t); tile(c, 1.75, 900, s, (x, i) => { c.save(); c.translate(x, 1840); c.scale(2.3, 2.3); const g = i & 1 ? '#3f8a35' : '#59a63e'; ink(c, 'M -90 10 C -110 -60 -130 -80 -150 -90 C -100 -90 -70 -50 -60 -20 C -60 -80 -70 -130 -90 -160 C -40 -120 -30 -60 -24 -20 C -14 -80 0 -120 30 -150 C 20 -100 20 -50 16 -10 C 40 -60 70 -80 110 -84 C 80 -60 60 -20 56 10 Z', g, { lw: 4 }); c.restore(); }, 21);
   // traits de vitesse
-  c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const v = 2300 + rnd(i) * 1300, L = 170 + rnd(i * 5) * 200, x = W + 300 - ((t * v + rnd(i * 7) * 4000) % 2600), y = 620 + rnd(i * 13 + Math.floor((t * v + rnd(i * 7) * 4000) / 2600)) * 680; c.lineWidth = 4 + rnd(i * 2) * 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + L, y); c.stroke(); }
+  c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineCap = 'round'; for (let i = 0; i < 16; i++) { const v = 3400 + rnd(i) * 1300, L = 170 + rnd(i * 5) * 200, x = W + 300 - ((t * v + rnd(i * 7) * 4000) % 2600), y = 620 + rnd(i * 13 + Math.floor((t * v + rnd(i * 7) * 4000) / 2600)) * 680; c.lineWidth = 4 + rnd(i * 2) * 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + L, y); c.stroke(); }
 }
 // Particules déterministes (poussière, étincelles)
 export function puffs(c, t, t0, t1, pos, o = {}) {

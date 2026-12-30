@@ -1,5 +1,5 @@
 # Épisode 1 : « Qui est le roi de la roue arrière ? »
-Animation 2D originale, 1080×1920, 60 i/s, 37 s. `npm i && bash build.sh` (Node, Python + numpy/scipy, ffmpeg) produit `out/ep01_complet.mp4` et `out/ep01_sans_musique.mp4`.
+Animation 2D originale, 1080×1920, 60 i/s, 29 s. Tempo réglable avec `SPEED` (même valeur dans `scene.mjs` et `audio.py`). `npm i && bash build.sh` (Node, Python + numpy/scipy, ffmpeg) produit `out/ep01_complet.mp4` et `out/ep01_sans_musique.mp4`.
 
 - `src/actors.mjs` : personnages, motos, véhicules
 - `src/world.mjs` : décor, particules

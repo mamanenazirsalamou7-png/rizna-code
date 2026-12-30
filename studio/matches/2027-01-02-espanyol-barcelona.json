@@ -37,15 +37,16 @@
      "at": 0,
      "src": "Raphinha_Brazil_V_Morocco_13_June_2026_133.jpg",
      "cut": "Raphinha_Brazil_V_Morocco_13_June_2026_133_cut.png",
-     "fy": 0.5,
+     "dy": 430,
      "z0": 1.0,
-     "z1": 1.08
+     "z1": 1.07
     },
     {
      "at": 0.56,
      "src": "Espanyolfans.JPG",
-     "z0": 1.1,
-     "z1": 1.25
+     "z0": 1.4,
+     "z1": 1.55,
+     "fy": 0.28
     }
    ]
   },
@@ -62,7 +63,9 @@
    "shots": [
     {
      "at": 0,
-     "src": "Espanyolfans.JPG"
+     "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
+     "z0": 1.1,
+     "z1": 1.3
     }
    ]
   },
@@ -91,7 +94,9 @@
    "shots": [
     {
      "at": 0,
-     "src": "Espanyolfans.JPG"
+     "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
+     "z0": 1.1,
+     "z1": 1.3
     }
    ]
   },
@@ -109,7 +114,9 @@
    "shots": [
     {
      "at": 0,
-     "src": "Espanyolfans.JPG"
+     "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
+     "z0": 1.1,
+     "z1": 1.3
     }
    ]
   },
@@ -139,6 +146,7 @@
      "at": 0,
      "src": "Lamine_Yamal_Argentina_v_Spain_19_July_2026_319.jpg",
      "cut": "Lamine_Yamal_Argentina_v_Spain_19_July_2026_319_cut.png",
+     "dy": 300,
      "z0": 1.0,
      "z1": 1.06
     },
@@ -146,8 +154,9 @@
      "at": 0.36,
      "src": "Joan_Garcia_France_v_Spain_7.24.26_031.jpg",
      "cut": "Joan_Garcia_France_v_Spain_7.24.26_031_cut.png",
-     "z0": 1.0,
-     "z1": 1.08
+     "dy": 380,
+     "z0": 0.98,
+     "z1": 1.05
     }
    ]
   },
@@ -172,7 +181,9 @@
    "shots": [
     {
      "at": 0,
-     "src": "Espanyolfans.JPG"
+     "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
+     "z0": 1.1,
+     "z1": 1.3
     }
    ]
   },
@@ -188,7 +199,9 @@
    "shots": [
     {
      "at": 0,
-     "src": "Espanyolfans.JPG"
+     "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
+     "z0": 1.1,
+     "z1": 1.3
     }
    ]
   },
@@ -202,7 +215,9 @@
    "shots": [
     {
      "at": 0,
-     "src": "Espanyolfans.JPG"
+     "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
+     "z0": 1.1,
+     "z1": 1.3
     }
    ]
   }

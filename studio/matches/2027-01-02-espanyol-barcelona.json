@@ -1,0 +1,144 @@
+{
+ "slug": "2027-01-02-espanyol-barcelona",
+ "lang": "es",
+ "voice": "em_alex",
+ "speed": 1.12,
+ "home": {
+  "name": "ESPANYOL",
+  "c1": "#1f7fe0",
+  "c2": "#ffffff"
+ },
+ "away": {
+  "name": "BARÇA",
+  "c1": "#a50044",
+  "c2": "#1b3f9c"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "say": "Raphinha lleva veinticuatro goles en Liga. El Espanyol entero, diecinueve.",
+   "cap": "Raphinha lleva 24 goles en Liga. El Espanyol entero, 19.",
+   "type": "duel",
+   "a": {
+    "label": "RAPHINHA",
+    "n": 24,
+    "side": "away"
+   },
+   "b": {
+    "label": "TODO EL ESPANYOL",
+    "n": 19,
+    "side": "home"
+   },
+   "unit": "GOLES EN LIGA",
+   "shot": "net"
+  },
+  {
+   "id": "match",
+   "say": "Y este sábado se ven las caras. Derbi de Barcelona. Nueve de la noche.",
+   "cap": "Y este sábado se ven las caras. Derbi de Barcelona. 21:00.",
+   "type": "versus",
+   "lines": [
+    "SÁBADO 2 ENERO",
+    "21:00 · RCDE STADIUM"
+   ],
+   "shot": "aerial"
+  },
+  {
+   "id": "barca",
+   "say": "El Barça llega como un tren: líder, cincuenta y un puntos, y diecisiete victorias en dieciocho partidos.",
+   "cap": "El Barça llega como un tren: líder, 51 puntos, y 17 victorias en 18 partidos.",
+   "type": "stats",
+   "side": "away",
+   "title": "LÍDER",
+   "rows": [
+    [
+     "PUNTOS",
+     51
+    ],
+    [
+     "VICTORIAS",
+     17
+    ],
+    [
+     "PARTIDOS",
+     18
+    ]
+   ],
+   "shot": "run"
+  },
+  {
+   "id": "wall",
+   "say": "Pero ojo. El Espanyol solo ha encajado diecisiete goles en diecisiete jornadas. Uno por partido, de media.",
+   "cap": "Pero ojo. El Espanyol solo ha encajado 17 goles en 17 jornadas. Uno por partido, de media.",
+   "type": "big",
+   "side": "home",
+   "title": "EL MURO",
+   "n": 1,
+   "foot": "GOL ENCAJADO POR PARTIDO",
+   "shot": "goal",
+   "sub": "17 GOLES · 17 JORNADAS"
+  },
+  {
+   "id": "news",
+   "say": "Lamine Yamal apunta a volver. Joan García, ex del Espanyol, es duda por una fractura de nariz.",
+   "cap": "Lamine Yamal apunta a volver. Joan García, ex del Espanyol, es duda por una fractura de nariz.",
+   "type": "shirts",
+   "items": [
+    [
+     "LAMINE",
+     "away",
+     "APUNTA A VOLVER",
+     1
+    ],
+    [
+     "JOAN GARCÍA",
+     "gk",
+     "DUDA",
+     0
+    ]
+   ],
+   "shot": "low"
+  },
+  {
+   "id": "last",
+   "say": "El año pasado, en este estadio, el Barça lo ganó al final: minuto ochenta y seis, y minuto noventa.",
+   "cap": "El año pasado, en este estadio, el Barça lo ganó al final: minuto 86, y minuto 90.",
+   "type": "score",
+   "title": "ENERO 2026",
+   "home": 0,
+   "goals": [
+    [
+     "86'",
+     0.6
+    ],
+    [
+     "90'",
+     0.82
+    ]
+   ],
+   "shot": "net2"
+  },
+  {
+   "id": "streak",
+   "say": "El Espanyol no le gana un derbi de Liga desde dos mil nueve.",
+   "cap": "El Espanyol no le gana un derbi de Liga desde 2009.",
+   "type": "year",
+   "a": 2009,
+   "b": 2027,
+   "title": "SIN GANAR EL DERBI EN LIGA",
+   "shot": "aerial2"
+  },
+  {
+   "id": "cta",
+   "say": "¿Se acaba la maldición, o cae otra vez? Déjame tu marcador en los comentarios.",
+   "cap": "¿Se acaba la maldición, o cae otra vez? Déjame tu marcador en los comentarios.",
+   "type": "predict",
+   "title": "¿TU MARCADOR?",
+   "shot": "run2"
+  }
+ ],
+ "gk": {
+  "c1": "#12a37a",
+  "c2": "#0f8f6b"
+ }
+}

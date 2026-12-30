@@ -7,3 +7,8 @@ Moteur qui fabrique une vidéo verticale (1080x1920) à partir d'un fichier de m
 3. `./make.sh matches/<match>.json <travail> <modèles> <python>`
 
 Polices : Anton et Barlow Condensed (licence SIL OFL).
+
+## Version « images réelles »
+
+`PAGE=real.html node render.js <travail> <sortie>` monte de vraies photos et vidéos (`shots` dans le fichier de match), lues dans `<travail>/media/`.
+`music.py <travail> nomusic` produit la bande son sans musique. N'utiliser que des images sous licence libre et garder le champ `credit` : il s'affiche à l'écran.

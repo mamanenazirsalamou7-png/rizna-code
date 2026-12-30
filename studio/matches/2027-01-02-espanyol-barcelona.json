@@ -37,6 +37,7 @@
      "at": 0,
      "src": "Raphinha_Brazil_V_Morocco_13_June_2026_133.jpg",
      "cut": "Raphinha_Brazil_V_Morocco_13_June_2026_133_cut.png",
+     "credit": "Foto: Bryan Berlin · CC BY-SA 4.0",
      "dy": 430,
      "z0": 1.0,
      "z1": 1.07
@@ -44,9 +45,11 @@
     {
      "at": 0.56,
      "src": "Espanyolfans.JPG",
+     "fx": 0.5,
+     "fy": 0.3,
      "z0": 1.4,
      "z1": 1.55,
-     "fy": 0.28
+     "credit": "Foto: Niklas Kirk · CC BY-SA 3.0"
     }
    ]
   },
@@ -63,9 +66,37 @@
    "shots": [
     {
      "at": 0,
-     "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
-     "z0": 1.1,
-     "z1": 1.3
+     "src": "Espanyolfans.JPG",
+     "fx": 0.45,
+     "fy": 0.33,
+     "z0": 1.0,
+     "z1": 1.12,
+     "src2": "2025_04_26_Final_de_la_Copa_del_Rey.jpg",
+     "fx2": 0.47,
+     "fy2": 0.85,
+     "credit": "Foto: Niklas Kirk · CC BY-SA 3.0  |  Foto: Junta de Andalucía · CC BY-SA 2.0"
+    },
+    {
+     "at": 0.52,
+     "src": "ball/",
+     "n": 540,
+     "from": 7.4,
+     "z0": 1.02,
+     "z1": 1.08,
+     "br": 1.0,
+     "credit": "Imagen ilustrativa · University of Edinburgh · CC BY-SA 3.0"
+    },
+    {
+     "at": 0.76,
+     "src": "Espanyolfans.JPG",
+     "fx": 0.45,
+     "fy": 0.33,
+     "z0": 1.12,
+     "z1": 1.2,
+     "src2": "2025_04_26_Final_de_la_Copa_del_Rey.jpg",
+     "fx2": 0.47,
+     "fy2": 0.85,
+     "credit": "Foto: Niklas Kirk · CC BY-SA 3.0  |  Foto: Junta de Andalucía · CC BY-SA 2.0"
     }
    ]
   },
@@ -94,9 +125,33 @@
    "shots": [
     {
      "at": 0,
-     "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
-     "z0": 1.1,
-     "z1": 1.3
+     "src": "2025_04_26_Final_de_la_Copa_del_Rey.jpg",
+     "fx": 0.48,
+     "fy": 0.9,
+     "z0": 1.05,
+     "z1": 1.35,
+     "br": 1.5,
+     "credit": "Foto: Junta de Andalucía · CC BY-SA 2.0"
+    },
+    {
+     "at": 0.25,
+     "src": "Entrenament_del_FCB_amb_la_marca_Catalunya_al_fons_28_07_2023_.jpg",
+     "fx": 0.5,
+     "fy": 0.5,
+     "z0": 1.0,
+     "z1": 1.12,
+     "br": 0.95,
+     "credit": "Foto: Generalitat de Catalunya"
+    },
+    {
+     "at": 0.62,
+     "src": "Raphinha_Brazil_V_Morocco_13_June_2026_151.jpg",
+     "fx": 0.5,
+     "fy": 0.5,
+     "z0": 1.02,
+     "z1": 1.15,
+     "br": 0.95,
+     "credit": "Foto: Bryan Berlin · CC BY-SA 4.0"
     }
    ]
   },
@@ -114,9 +169,34 @@
    "shots": [
     {
      "at": 0,
-     "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
-     "z0": 1.1,
-     "z1": 1.3
+     "src": "Espanyolfans.JPG",
+     "fx": 0.3,
+     "fy": 0.3,
+     "z0": 1.5,
+     "z1": 1.35,
+     "credit": "Foto: Niklas Kirk · CC BY-SA 3.0"
+    },
+    {
+     "at": 0.19,
+     "src": "goal/",
+     "n": 208,
+     "from": 2.7,
+     "speed": 0.8,
+     "fx": 0.62,
+     "fy": 0.6,
+     "z0": 1.05,
+     "z1": 1.2,
+     "br": 0.9,
+     "credit": "Imagen ilustrativa (Versailles–Nancy 2024) · Manchesterunited1234 · CC BY-SA 4.0"
+    },
+    {
+     "at": 0.62,
+     "src": "Espanyolfans.JPG",
+     "fx": 0.7,
+     "fy": 0.3,
+     "z0": 1.4,
+     "z1": 1.6,
+     "credit": "Foto: Niklas Kirk · CC BY-SA 3.0"
     }
    ]
   },
@@ -146,6 +226,7 @@
      "at": 0,
      "src": "Lamine_Yamal_Argentina_v_Spain_19_July_2026_319.jpg",
      "cut": "Lamine_Yamal_Argentina_v_Spain_19_July_2026_319_cut.png",
+     "credit": "Foto: Bryan Berlin · CC BY-SA 4.0",
      "dy": 300,
      "z0": 1.0,
      "z1": 1.06
@@ -154,6 +235,7 @@
      "at": 0.36,
      "src": "Joan_Garcia_France_v_Spain_7.24.26_031.jpg",
      "cut": "Joan_Garcia_France_v_Spain_7.24.26_031_cut.png",
+     "credit": "Foto: Bryan Berlin · CC BY-SA 4.0",
      "dy": 380,
      "z0": 0.98,
      "z1": 1.05
@@ -182,8 +264,43 @@
     {
      "at": 0,
      "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
-     "z0": 1.1,
-     "z1": 1.3
+     "fy": 0.4,
+     "z0": 1.05,
+     "z1": 1.2,
+     "br": 0.95,
+     "sat": 1.3,
+     "credit": "Foto: Jordiferrer · CC BY-SA 3.0"
+    },
+    {
+     "at": 0.3,
+     "src": "goal/",
+     "n": 208,
+     "from": 2.5,
+     "speed": 0.75,
+     "fx": 0.62,
+     "fy": 0.6,
+     "z0": 1.05,
+     "z1": 1.2,
+     "br": 0.9,
+     "credit": "Imagen ilustrativa (Versailles–Nancy 2024) · Manchesterunited1234 · CC BY-SA 4.0"
+    },
+    {
+     "at": 0.6,
+     "src": "Espanyolfans.JPG",
+     "fx": 0.2,
+     "fy": 0.3,
+     "z0": 1.5,
+     "z1": 1.7,
+     "credit": "Foto: Niklas Kirk · CC BY-SA 3.0"
+    },
+    {
+     "at": 0.82,
+     "src": "Espanyolfans.JPG",
+     "fx": 0.8,
+     "fy": 0.3,
+     "z0": 1.8,
+     "z1": 1.6,
+     "credit": "Foto: Niklas Kirk · CC BY-SA 3.0"
     }
    ]
   },
@@ -199,9 +316,14 @@
    "shots": [
     {
      "at": 0,
-     "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
-     "z0": 1.1,
-     "z1": 1.3
+     "src": "Espanyolfans.JPG",
+     "fx": 0.6,
+     "fy": 0.3,
+     "z0": 1.25,
+     "z1": 1.5,
+     "credit": "Foto: Niklas Kirk · CC BY-SA 3.0",
+     "br": 0.6,
+     "sat": 0.35
     }
    ]
   },
@@ -215,9 +337,42 @@
    "shots": [
     {
      "at": 0,
-     "src": "RCD_Espanyol_Estadi_de_Cornell_El_Prat.JPG",
-     "z0": 1.1,
-     "z1": 1.3
+     "src": "Raphinha_Brazil_V_Morocco_13_June_2026_208.jpg",
+     "cut": "Raphinha_Brazil_V_Morocco_13_June_2026_208_cut.png",
+     "credit": "Foto: Bryan Berlin · CC BY-SA 4.0",
+     "dy": 520,
+     "z0": 1.0,
+     "z1": 1.08
+    },
+    {
+     "at": 0.14,
+     "src": "Joan_Garcia_France_v_Spain_7.24.26_031.jpg",
+     "cut": "Joan_Garcia_France_v_Spain_7.24.26_031_cut.png",
+     "credit": "Foto: Bryan Berlin · CC BY-SA 4.0",
+     "dy": 560,
+     "z0": 1.0,
+     "z1": 1.06
+    },
+    {
+     "at": 0.27,
+     "src": "Lamine_Yamal_France_v_Spain_7.24.26_142.jpg",
+     "cut": "Lamine_Yamal_France_v_Spain_7.24.26_142_cut.png",
+     "credit": "Foto: Bryan Berlin · CC BY-SA 4.0",
+     "dy": 560,
+     "z0": 1.0,
+     "z1": 1.08
+    },
+    {
+     "at": 0.4,
+     "src": "Espanyolfans.JPG",
+     "fx": 0.45,
+     "fy": 0.33,
+     "z0": 1.0,
+     "z1": 1.15,
+     "src2": "2025_04_26_Final_de_la_Copa_del_Rey.jpg",
+     "fx2": 0.47,
+     "fy2": 0.85,
+     "credit": "Foto: Niklas Kirk · CC BY-SA 3.0  |  Foto: Junta de Andalucía · CC BY-SA 2.0"
     }
    ]
   }

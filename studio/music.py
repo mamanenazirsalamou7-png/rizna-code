@@ -40,9 +40,9 @@ for x in d["timeline"]:   # whoosh into each cut + impact
 cr=F(rng.normal(size=N),[350,1500],"band"); env=np.full(N,.10); tt=np.arange(N)/SR
 goals=[.62]+[x["start"]+q[1]*(x["end"]-x["start"]) for x in d["timeline"] for q in x["s"].get("goals",[])]
 for q in goals: env+=np.where(tt>q-.1,.55*np.minimum(1,(tt-q+.1)*7)*np.exp(-np.maximum(0,tt-q)*1.4),0); put(clap(),q,.8)
-L=L[:N]+(cr*env*(1+.3*np.sin(2*np.pi*.6*tt)))[:,None]
+L=(L[:N] if len(sys.argv)<3 else 0*L[:N])+(cr*env*(1+.3*np.sin(2*np.pi*.6*tt)))[:,None]
 v,sr=sf.read(B+"/voice.wav"); v=np.interp(np.arange(N)/SR,np.arange(len(v))/sr,v); v=F(v,85,"high"); v=v+.28*F(v,3200,"high"); a=np.abs(v); 
 k=int(.09*SR); e=np.convolve(a,np.ones(k)/k,"same"); v=v/(e+.05)**.35; v/=np.abs(v).max()
 du=np.convolve((e>.012).astype(float),np.ones(int(.25*SR))/int(.25*SR),"same")
 L=L/np.abs(L).max()*(.62-.36*du)[:,None]*np.minimum(1,(D-tt)/.6)[:,None]
-x=np.tanh(1.15*(L+.8*v[:,None])); sf.write(B+"/mix.wav",x/np.abs(x).max()*.95,SR)
+x=np.tanh(1.15*(L+.8*v[:,None])); sf.write(B+("/mix.wav" if len(sys.argv)<3 else "/nomusic.wav"),x/np.abs(x).max()*.95,SR)

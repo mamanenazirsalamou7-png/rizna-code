@@ -18,7 +18,10 @@ export function helmet(c, S, e, look = 0) {
   ink(c, 'M -22 0 C -34 -8 -38 16 -24 18 Z', S.skin, { lw: 4 });
   c.fillStyle = 'rgba(255,90,70,.32)'; c.beginPath(); c.ellipse(-4, 20 + fl * .3, 11, 8, 0, 0, 7); c.fill();
   // bouche
-  if (S.who === 'dents') {
+  const ang = e === 'angry', sad = e === 'sad';
+  if (ang) { ink(c, 'M 0 30 C 12 20 34 20 44 28 L 42 42 C 30 36 14 36 2 43 Z', '#fff', { lw: 4.5 }); ink(c, 'M 12 25 L 13 38 M 23 23 L 23 37 M 34 24 L 33 38', null, { lw: 3 }); }
+  else if (sad) ink(c, 'M 2 42 C 10 24 34 24 42 40 C 30 34 14 34 2 42 Z', '#7a1626', { lw: 4.5 });
+  else if (S.who === 'dents') {
     if (wow) ink(c, 'M 6 24 C 14 16 38 16 42 26 C 44 50 10 52 6 24 Z', '#7a1626', { lw: 4.5, sh: [['M 0 14 L 50 14 L 50 28 L 0 28 Z', '#fff']] });
     else { ink(c, 'M -8 20 C 10 27 32 26 48 16 C 48 46 8 54 -8 20 Z', '#fff', { lw: 4.5 }); ink(c, 'M 8 25 L 11 41 M 34 23 L 33 40 M -2 32 C 14 38 32 36 44 30', null, { lw: 2.5 }); ink(c, 'M 19 26 L 25 26 L 24 34 L 20 34 Z', '#3a0f12', { lw: 2 }); }
   } else if (S.who === 'fou') {
@@ -28,16 +31,20 @@ export function helmet(c, S, e, look = 0) {
     if (wow) circ(c, 26, 38, 9, '#7a1626', 4); else ink(c, 'M 4 34 C 14 42 30 42 42 30 C 40 50 12 54 4 34 Z', '#fff', { lw: 4 });
   }
   // yeux
+  const specs = S.who === 'dents' && happy; if (specs) for (const x of [8, 34]) circ(c, x, -3, 18, '#eaf7ff', 0);
   const lk = clamp(look < 0 ? .5 : look, -1, 1), bl = (t % 2.3) < .1 && !wow;
   for (const [x, r] of [[8, 14], [33, 12.5]]) {
     const R = r * (wow ? 1.35 : 1) * (S.who === 'fou' && x > 20 ? 1.18 : 1);
     if (happy || bl) { c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 5; c.beginPath(); c.arc(x, 0, r * .75, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); continue; }
     circ(c, x, -4, R, '#fff', 4); const cr = S.who === 'fou' && !wow ? (x > 20 ? -4 : 5) : 3;
     circ(c, x + cr + lk * 2, -3 + (S.who === 'fou' && x > 20 ? -3 : 1), wow ? 3.2 : 5.4, '#15100e', 0); circ(c, x + cr + lk * 2 + 2, -5, 1.8, '#fff', 0);
-    if (S.who === 'tonton' && !wow) ink(c, `M ${x - r - 2} -4 C ${x - r} -22 ${x + r} -22 ${x + r + 2} -4 Z`, S.skin, { lw: 4 }); // paupières de roi
+    if (S.who === 'tonton' && !wow && !ang && !sad) ink(c, `M ${x - r - 2} -4 C ${x - r} -22 ${x + r} -22 ${x + r + 2} -4 Z`, S.skin, { lw: 4 }); // paupières de roi
   }
   if (S.who === 'dents') { for (const x of [8, 34]) circ(c, x, -3, 18, 'rgba(200,235,255,.18)', 5, '#c98a12'); ink(c, 'M -10 -6 L -26 -8', null, { lw: 4 }); }
-  const by = wow ? -32 : -22; ink(c, `M -4 ${by + 4} C 2 ${by - 4} 12 ${by - 5} 18 ${by}`, null, { lw: S.who === 'tonton' ? 9 : 6 }); ink(c, `M 27 ${by} C 33 ${by - 5} 40 ${by - 3} 44 ${by + 3}`, null, { lw: S.who === 'tonton' ? 9 : 6 });
+  const bw = S.who === 'tonton' ? 9 : 6, by = wow ? -32 : -22;
+  if (ang) { ink(c, 'M -8 -26 L 20 -11', null, { lw: bw + 2 }); ink(c, 'M 24 -11 L 46 -24', null, { lw: bw + 2 }); }
+  else if (sad) { ink(c, 'M -6 -14 C 0 -22 8 -28 16 -29', null, { lw: bw }); ink(c, 'M 28 -29 C 34 -28 40 -22 45 -15', null, { lw: bw }); for (const x of [-4, 47]) { const q = (t * 1.6 + x * .05 + 9) % 1; ink(c, `M ${x} ${-2 + q * 26} C ${x - 15} ${22 + q * 26} ${x + 15} ${22 + q * 26} ${x} ${-2 + q * 26} Z`, '#7fd4ff', { lw: 3, j: .3 }); } }
+  else ink(c, `M -4 ${by + 4} C 2 ${by - 4} 12 ${by - 5} 18 ${by}`, null, { lw: bw }); if (!ang && !sad) ink(c, `M 27 ${by} C 33 ${by - 5} 40 ${by - 3} 44 ${by + 3}`, null, { lw: S.who === 'tonton' ? 9 : 6 });
   // nez
   ink(c, S.who === 'tonton' ? 'M 18 6 C 22 -4 34 -4 42 6 C 58 8 58 28 42 28 C 26 32 12 24 18 6 Z' : 'M 20 4 C 28 0 36 2 42 10 C 48 22 34 24 26 21 C 18 20 16 10 20 4 Z', S.nose, { lw: 4 });
   if (S.who === 'tonton') ink(c, `M 28 27 C 12 18 -8 24 -20 ${34 + fl} C -34 ${40 + fl2} -46 ${28 + fl2} -52 ${18 + fl2 * 1.5} C -54 ${48 + fl2} -26 56 -6 48 C 8 48 20 44 30 36 C 38 46 54 44 ${64 + fl} ${28 + fl} C 58 30 44 20 28 27 Z`, '#2a1a14', { lw: 4.5, sh: [['M -40 34 C -20 38 4 30 24 28 L 24 32 C 4 36 -20 44 -40 40 Z', 'rgba(255,255,255,.25)']] });
@@ -186,14 +193,14 @@ export function runner(c, o) { // pilote tombé qui court derrière sa moto (mai
   const A2 = ik([sh[0] - 4, sh[1] + 14], [o.hold[0], o.hold[1] + 12], 74, 74, 1); limb(c, A2, 21, S.jacket); circ(c, ...A2[2], 14, '#2a2830', 4.5); c.restore();
 }
 // ---------- Mamie + mobylette ----------
-export function mamieHead(c, shades) {
+export function mamieHead(c, shades, e) {
   const w = Math.sin(G.t * 13) * 10, o = { shades };
   ink(c, `M -30 -2 C -44 -10 -54 ${-14 + w} -72 ${-6 + w} C -60 ${4 - w * .5} -48 14 -30 14 Z`, '#ffb703', { lw: 4.5 });
   ink(c, 'M -28 2 C -32 -30 34 -32 36 -2 C 42 6 46 12 38 16 C 38 40 -20 46 -28 2 Z', '#6d4029', { lw: 5 });
   ink(c, 'M -38 10 C -48 -44 0 -56 22 -44 C 36 -38 42 -26 40 -16 C 16 -22 -6 -16 -10 14 C -14 34 -30 34 -38 10 Z', '#ff4f8b', { sh: [['M -30 -22 C -20 -40 -4 -42 4 -42 C -8 -36 -18 -28 -20 -12 Z', LT]] });
   for (let i = 0; i < 5; i++) circ(c, -14 + Math.cos(i * 1.257) * 9, -20 + Math.sin(i * 1.257) * 9, 6.5, '#fff', 2.5); circ(c, -14, -20, 5, '#ffce2e', 2.5);
-  const gl = o.shades; for (const x of [10, 30]) { circ(c, x, -2 + (gl ? 0 : 5), 11, gl ? '#15151c' : 'rgba(220,240,255,.95)', 4, gl ? INK : '#c99a1a'); if (!gl) circ(c, x + 3, 5, 3.6, '#111', 0); else { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 5, -4); c.lineTo(x, 2); c.stroke(); } }
-  ink(c, gl ? 'M 10 20 C 18 26 28 24 34 16 C 34 32 14 34 10 20 Z' : 'M 14 24 C 20 27 28 26 32 22', gl ? '#fff' : null, { lw: 3.5 });
+  const gl = o.shades; for (const x of [10, 30]) { circ(c, x, -2 + (gl ? 0 : 5), 11, gl ? '#15151c' : 'rgba(220,240,255,.95)', 4, gl ? INK : '#c99a1a'); if (!gl) { if (e === 'happy') { c.strokeStyle = INK; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.arc(x + 1, 7, 6, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); } else circ(c, x + 3, e === 'angry' ? 7 : 5, e === 'wow' ? 2.4 : 3.8, '#111', 0); if (e === 'angry') ink(c, x < 20 ? 'M -2 -13 L 18 -3' : 'M 24 -3 L 42 -12', null, { lw: 7, stroke: '#d9d4cc' }); } else { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 5, -4); c.lineTo(x, 2); c.stroke(); } }
+  if (e === 'wow') circ(c, 22, 28, 7, '#7a1626', 3.5); else if (e === 'angry') { ink(c, 'M 8 30 C 16 20 28 20 34 26 L 32 34 C 24 29 16 30 10 36 Z', '#fff', { lw: 3.5 }); ink(c, 'M 18 24 L 18 31 M 26 23 L 26 31', null, { lw: 2.5 }); } else if (e === 'happy') { ink(c, 'M 6 18 C 16 24 28 22 36 14 C 36 38 10 42 6 18 Z', '#7a1626', { lw: 3.5 }); ink(c, 'M 20 21 L 28 20 L 27 28 L 21 28 Z', '#fff', { lw: 2.5 }); } else ink(c, gl ? 'M 10 20 C 18 26 28 24 34 16 C 34 32 14 34 10 20 Z' : 'M 14 24 C 20 27 28 26 32 22', gl ? '#fff' : null, { lw: 3.5 });
   c.strokeStyle = 'rgba(40,15,8,.6)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-4, 14); c.lineTo(-10, 20); c.moveTo(-2, 20); c.lineTo(-7, 26); c.stroke();
 }
 export function mamie(c, o) {

@@ -20,8 +20,8 @@ for k,e in enumerate(EV):
         chocs.append((a+d,min(1.2,o['H']/430))); pose(a+d,b,([0,.08,.4,1],[.5,1.15,1.1,.8])); vent[int(a*C):int((a+d)*C)]=np.sin(np.linspace(0,np.pi,int((a+d)*C)-int(a*C)))
     elif p=='sol': pose(a,a+.24,([0,1],[.55,1.15])); hache(a+.24,b,10.5,.55,1.1); frott[int((a+.2)*C):int(b*C)]=1
     elif A<0: pose(a,a+.1,([0,1],[1,.3])); pose(a+.1,b-.3,([0,1],[.42,.3])); pops+=[a+.16+i*rg.uniform(.11,.17) for i in range(int((b-a-.4)/.14))]; pose(b-.3,b,([0,.3,1],[.5,1.1,1.2])); frott[int((a+.05)*C):int((b-.25)*C)]=.45
-    elif p in('surf','equilibre','sieste','envers','mains','ski','court'):
-        pose(a,a+.3,([0,.6,1],[.5,1.05,.85])); hz={'surf':6.5,'equilibre':5.5,'sieste':4,'envers':7,'mains':7.5,'ski':9.5,'court':6.7}[p]; hache(a+.3,b,hz,.4,.82 if p!='ski' else .98)
+    elif p in('surf','equilibre','sieste','envers','mains','ski','court','non'):
+        pose(a,a+.3,([0,.6,1],[.5,1.05,.85])); hz={'surf':6.5,'equilibre':5.5,'sieste':4,'envers':7,'mains':7.5,'non':8,'ski':9.5,'court':6.7}[p]; hache(a+.3,b,hz,.4,.82 if p!='ski' else .98)
         if p=='ski': frott[int((a+.2)*C):int(b*C)]=1
     elif p=='salto': pose(a,a+.16,([0,1],[.5,1.15])); pose(a+.16,a+.9,([0,.4,.5,1],[1.2,.9,.6,1.15])); pops+=[a+.45,a+.62]; pose(a+.9,b,([0,1],[.4,1]));chocs.append((a+1.08,.45))
     else: pose(a,a+.2,([0,1],[.5,1.1])); hache(a+.2,b,8.5,.5,.98)

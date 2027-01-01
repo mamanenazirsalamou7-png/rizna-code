@@ -13,17 +13,17 @@ function tube(c, a, m, b, w, fill, line) { // membre souple
 // contour lissé fermé
 function blob(c, p, fill, line) { const n = p.length, q = p.map((v, i) => [v[0] + j(i + v[0]), v[1] + j(i * 3 + v[1])]); c.beginPath(); c.moveTo((q[n - 1][0] + q[0][0]) / 2, (q[n - 1][1] + q[0][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; c.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } c.closePath(); c.fillStyle = fill; c.fill(); c.strokeStyle = line; c.lineWidth = LW; c.stroke(); }
 const mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-function arm(c, sh, h, dir, T) {
+export function arm(c, sh, h, dir, T) {
   const [, e] = ik(sh, h, 66, 66, dir), m = [e[0] * 1.25 - (sh[0] + h[0]) * .125, e[1] * 1.25 - (sh[1] + h[1]) * .125];
   tube(c, sh, m, h, 13, T.s, T.l); const an = Math.atan2(h[1] - e[1], h[0] - e[0]); c.save(); c.translate(...h); c.rotate(an);
   blob(c, [[-9, -9], [6, -11], [19, -6], [20, 5], [8, 11], [-9, 8]], T.s, T.l); c.beginPath(); c.moveTo(7, -2); c.lineTo(17, -1); c.moveTo(6, 4); c.lineTo(15, 5); c.strokeStyle = T.l; c.lineWidth = 2.4; c.stroke(); c.restore();
   tube(c, sh, mid(sh, m, .35), mid(sh, e, .62), 27, T.f, T.l); // manche courte
 }
-function leg(c, hip, f, dir, T, rot = 0) {
+export function leg(c, hip, f, dir, T, rot = 0) {
   const [, k] = ik(hip, f, 84, 88, dir); tube(c, k, mid(k, f, .5), f, 16, T.s, T.l); tube(c, hip, mid(hip, k, .5), mid(hip, k, .97), 38, T.f, T.l); // short
   c.save(); c.translate(...f); c.rotate(rot); blob(c, [[-16, -10], [2, -15], [22, -7], [42, -2], [45, 10], [20, 13], [-14, 12], [-20, 2]], T.f, T.l); c.beginPath(); c.moveTo(-14, 5); c.lineTo(38, 6); c.strokeStyle = T.l; c.lineWidth = 2.2; c.stroke(); c.restore();
 }
-function torso(c, hip, sh, bow, T) { // haricot : dos rond
+export function torso(c, hip, sh, bow, T) { // haricot : dos rond
   const dx = sh[0] - hip[0], dy = sh[1] - hip[1], L = Math.hypot(dx, dy), u = [dx / L, dy / L], n = [u[1], -u[0]]; // n = vers le dos
   const at = (t, o) => { const b = Math.sin(Math.PI * t) * bow; return [hip[0] + dx * t + n[0] * (b + o), hip[1] + dy * t + n[1] * (b + o)]; };
   blob(c, [at(-.2, 16), at(.12, 32), at(.5, 29), at(.9, 27), at(1.17, 10), at(1.16, -12), at(.85, -19), at(.45, -23), at(.08, -26), at(-.2, -12)], T.f, T.l);

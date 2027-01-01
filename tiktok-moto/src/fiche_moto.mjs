@@ -1,0 +1,13 @@
+import { createCanvas, G, W, H, txt } from './core.mjs'; import { motocross, equipage } from './motocross.mjs'; import fs from 'fs';
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true }); G.t = 1; const cv = createCanvas(W, H), c = cv.getContext('2d');
+const bg = () => { c.fillStyle = '#b89760'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(40,20,10,.4)'; c.lineWidth = 4; for (let i = 0; i < 30; i++) { const x = (i * 353) % 1100, y = (i * 617) % 1900; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 30, y + 7, x + 40 + i * 2, y + 2); c.stroke(); } };
+const m = (x, y, s, a, o) => { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath(); c.ellipse(140 * Math.cos(a), 2, 90 + 130 * Math.cos(a), 9, 0, 0, 7); c.fill(); c.translate(0, -68); c.rotate(-a); motocross(c, o); c.restore(); };
+const l = (s, x, y, z = 42) => txt(c, s, x, y, z, { ow: 11 }), save = n => fs.writeFileSync(`${out}/${n}.jpg`, cv.toBuffer('image/jpeg', 94));
+bg(); txt(c, 'LA MOTO', 540, 120, 130, { ow: 24 }); txt(c, 'Étape 2 : la moto', 540, 226, 50, { font: 'Lilita', fill: '#ffe14a', ow: 12 });
+m(225, 850, 2.1, 0, { rot: .3 }); l('DE CÔTÉ', 540, 910);
+m(110, 1290, 1.12, 0, { rot: .3, turn: 1 }); l('GUIDON TOURNÉ', 290, 1345); m(690, 1290, 1.12, .5, { rot: .8 }); l('ROUE ARRIÈRE', 800, 1345);
+m(470, 1790, .88, 1.2, { rot: 2, turn: 1 }); l('PRESQUE VERTICALE', 540, 1850); save('moto');
+bg(); txt(c, 'LA MOTO + LE PILOTE', 540, 130, 90, { ow: 20 });
+equipage(c, { x: 130, y: 700, s: 1.02, ang: .3, rot: .4 }); l('ASSIS', 270, 755); equipage(c, { x: 680, y: 700, s: 1.02, ang: .62, rot: .4, turn: 1, pose: 'leve' }); l('GUIDON TOURNÉ', 800, 755);
+equipage(c, { x: 260, y: 1230, s: 1.02, ang: 1.0, rot: .4 }); l('ROUE ARRIÈRE HAUTE', 280, 1285, 38); equipage(c, { x: 640, y: 1230, s: 1.02, ang: .05, rot: .4, pose: 'leve' }); l('DEBOUT', 790, 1285);
+equipage(c, { x: 560, y: 1790, s: 1.15, ang: 1.25, rot: .4, turn: 1, pose: 'sol' }); l('LA MAIN AU SOL', 540, 1850); save('moto_et_pilote');

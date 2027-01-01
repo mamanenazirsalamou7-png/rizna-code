@@ -56,15 +56,27 @@ export function motocross(c, o = {}) { // o: rot, turn, col, num
     c.save(); c.translate(228, -152); c.rotate(.32); c.beginPath(); c.roundRect(-37, -23, 74, 46, 20); c.fillStyle = C.a; c.fill(); c.strokeStyle = K; c.lineWidth = LW; c.stroke(); c.font = '27px Lilita'; c.fillStyle = C.n || W; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.num || '01', 0, 1); c.restore();
   }
 }
-// Pilote sur la moto. o: x, y(sol), s, ang, rot, turn, pose: 'assis' | 'leve' | 'sol', T
+// Articulations du pilote pour une pose (repère : axe arrière, y négatif = haut)
+function joints(p, a, turn) {
+  const ca = Math.cos(a), sa = Math.sin(a), w = ([x, y]) => [x * ca + y * sa, -x * sa + y * ca];
+  const g = turn ? POIGNEES_T.map(w) : [w(POIGNEE), w(POIGNEE)]; let hip, sh, head, f = w(PIED), f2 = f, h = g[0], h2 = g[1], bow = 11, r2 = -a, hrot = 0;
+  if (p === 'sol') { hip = w([70, -140]); sh = [hip[0] - 94, hip[1] + 34]; head = [sh[0] - 62, sh[1] - 40]; h2 = g[0]; h = [sh[0] - 30, Math.min(58, sh[1] + 128)]; bow = -14; hrot = -.6; }
+  else {
+    const lv = p === 'leve'; hip = w(lv ? [64, -178] : [56, -134]); if (lv) hip[0] -= 10; let an = lv ? .3 - a * .25 : .05 - a * .42;
+    for (let i = 0; i < 40; i++) { sh = [hip[0] + Math.sin(an) * 104, hip[1] - Math.cos(an) * 104]; if (Math.hypot(h[0] - sh[0], h[1] - sh[1]) < 122 && Math.hypot(h2[0] - sh[0], h2[1] - sh[1]) < 150) break; an += .03; }
+    head = [sh[0] + 2 + 30 * Math.sin(an), sh[1] - 74 + 18 * an]; if (lv) bow = 14; if (turn) { f2 = w([8, -112]); r2 = 1.2 - a; }
+  }
+  return { hip, sh, head, h, h2, f, f2, bow: [bow], r2: [r2], hrot: [hrot] };
+}
+// o: x, y(sol), s, ang, rot, turn, pose, T, de:{pose,turn} + k (0..1) = passage fluide depuis une autre pose, lag:[x,y] = inertie du buste, back = regarde derrière
 export function equipage(c, o) {
-  const a = o.ang || 0, ca = Math.cos(a), sa = Math.sin(a), w = ([x, y]) => [x * ca + y * sa, -x * sa + y * ca], T = o.T || TEINTES.noir, p = o.pose || 'assis', t = G.t;
-  c.save(); c.translate(o.x, o.y); c.scale(o.s, o.s); if (o.ombre !== false) { c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath(); c.ellipse(140 * ca, 2, 90 + 130 * ca, 9, 0, 0, 7); c.fill(); } c.translate(0, -68);
-  const g = o.turn ? POIGNEES_T.map(w) : [w(POIGNEE), w(POIGNEE)]; let hip, sh, head, f = w(PIED), f2 = f, h = g[0], h2 = g[1] , bow = 10, k2 = -1, r2 = -a, k = -1, aN = 1, hrot = 0;
-  if (p === 'sol') { hip = w([70, -140]); sh = [hip[0] - 94, hip[1] + 34]; head = [sh[0] - 62, sh[1] - 40]; h2 = g[0]; h = [sh[0] - 30, Math.min(58, sh[1] + 128)]; bow = -14; hrot = -.6 + Math.sin(t * 5) * .05; aN = 1; }
-  else { hip = p === 'leve' ? (([x, y]) => [x - 10, y])(w([64, -178])) : w([56, -134]); let an = p === 'leve' ? .3 - a * .25 : .05 - a * .42; for (let i = 0; i < 40; i++) { sh = [hip[0] + Math.sin(an) * 104, hip[1] - Math.cos(an) * 104]; if (Math.hypot(h[0] - sh[0], h[1] - sh[1]) < 122 && Math.hypot(h2[0] - sh[0], h2[1] - sh[1]) < 150) break; an += .03; } head = [sh[0] + 2 + 30 * Math.sin(an), sh[1] - 74 + 18 * an]; bow = p === 'leve' ? 14 : 11; if (o.turn) { f2 = w([8, -112]); r2 = 1.2 - a; } }
-  head[1] += Math.sin(t * 11) * 1.5; if (o.look) hrot += o.look;
-  arm(c, [sh[0] + 6, sh[1]], h2, p === 'sol' ? -1 : 1, T); leg(c, [hip[0] + 4, hip[1]], f2, k2, T, r2);
-  c.save(); c.rotate(-a); motocross(c, { rot: o.rot, turn: o.turn, col: o.col, num: o.num }); c.restore();
-  torso(c, hip, sh, bow, T); leg(c, hip, f, k, T, -a); tete(c, head[0], head[1], 39, T, hrot); arm(c, sh, h, aN, T); c.restore();
+  const a = o.ang || 0, ca = Math.cos(a), T = o.T || TEINTES.noir, t = G.t, k = o.k ?? 1, q = joints(o.pose || 'assis', a, o.turn);
+  if (o.de && k < 1) { const z = joints(o.de.pose, a, o.de.turn); for (const n in q) q[n] = q[n].map((v, i) => z[n][i] + (v - z[n][i]) * k); }
+  const turn = k < .5 && o.de ? o.de.turn : o.turn, sol = (k < .5 && o.de ? o.de.pose : o.pose) === 'sol', L = o.lag || [0, 0]; q.sh = [q.sh[0] + L[0] * .6, q.sh[1] + L[1] * .6]; q.head = [q.head[0] + L[0], q.head[1] + L[1] + Math.sin(t * 11) * 1.5];
+  c.save(); c.translate(o.x, o.y); c.scale(o.s, o.s); if (o.ombre !== false) { c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath(); c.ellipse(140 * ca, 2, 90 + 130 * Math.abs(ca), 9, 0, 0, 7); c.fill(); } c.translate(0, -68);
+  arm(c, [q.sh[0] + 6, q.sh[1]], q.h2, sol ? -1 : 1, T); leg(c, [q.hip[0] + 4, q.hip[1]], q.f2, -1, T, q.r2[0]);
+  c.save(); c.rotate(-a); motocross(c, { rot: o.rot, turn, col: o.col, num: o.num }); c.restore();
+  torso(c, q.hip, q.sh, q.bow[0], T); leg(c, q.hip, q.f, -1, T, -a);
+  c.save(); c.translate(q.head[0], q.head[1]); if (o.back) c.scale(-1, 1); tete(c, 0, 0, 39, T, (o.back ? -1 : 1) * q.hrot[0] + (o.look || 0)); c.restore(); arm(c, q.sh, q.h, 1, T); c.restore();
+  return { main: [o.x + q.h[0] * o.s, o.y + (q.h[1] - 68) * o.s], sol: sol && k > .97 };
 }

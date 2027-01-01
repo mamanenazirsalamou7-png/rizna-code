@@ -5,7 +5,8 @@ export const TEINTES = {
   brun: { f: '#ffffff', s: '#6b3f26', l: '#16120f', v: '#16120f', h: '#ffffff' },
   blanc: { f: '#ffffff', s: '#ffffff', l: '#16120f', v: '#16120f' },
 };
-const LW = 3.6, j = (k, a = .9) => (rnd(k * 13.7 + G.boil * 31) - .5) * 2 * a;
+let LW = 3.6; export const traitPilote = v => { LW = v; };
+const j = (k, a = .9) => (rnd(k * 13.7 + G.boil * 31) - .5) * 2 * a;
 function tube(c, a, m, b, w, fill, line) { // membre souple
   c.lineCap = c.lineJoin = 'round'; const tr = () => { c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(m[0] + j(m[0]), m[1] + j(m[1]), b[0], b[1]); c.stroke(); };
   c.strokeStyle = line; c.lineWidth = w + LW * 2; tr(); c.strokeStyle = fill; c.lineWidth = w; tr();

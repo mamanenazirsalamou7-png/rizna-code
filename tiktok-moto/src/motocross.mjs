@@ -1,6 +1,7 @@
 // Moto-cross redessinée. Repère local : axe arrière (0,0), axe avant (300,0), y négatif = haut.
 import { rnd, G, ik } from './core.mjs'; import { arm, leg, torso, tete, TEINTES } from './pilote.mjs';
-const K = '#15130f', LW = 3.4, j = k => (rnd(k * 7.3 + G.boil * 17) - .5) * 1.5;
+let LW = 3.4; export const traitMoto = v => { LW = v; };
+const K = '#15130f', j = k => (rnd(k * 7.3 + G.boil * 17) - .5) * 1.5;
 export const MOTOS = { blanc: { a: '#ffffff', d: '#b9b8b4', n: '#15130f' }, bleu: { a: '#1f35e6', d: '#1626a8' }, rouge: { a: '#e3202b', d: '#a31019' }, orange: { a: '#ff7a12', d: '#c4540a' }, vert: { a: '#19b24a', d: '#0f7d32' } };
 const pth = (c, p, close = true, cur = false) => { c.beginPath(); p.forEach(([x, y, s], i) => { x += j(x + i); y += j(y * 2 + i); i ? (s ? c.quadraticCurveTo(p[i - 1][2] ? x : s[0], p[i - 1][2] ? y : s[1], x, y) : c.lineTo(x, y)) : c.moveTo(x, y); }); close && c.closePath(); };
 const poly = (c, p, f, lw = LW) => { pth(c, p); if (f) { c.fillStyle = f; c.fill(); } if (lw) { c.strokeStyle = K; c.lineWidth = lw; c.lineJoin = c.lineCap = 'round'; c.stroke(); } };
@@ -57,7 +58,7 @@ export function motocross(c, o = {}) { // o: rot, turn, col, num
   }
 }
 // Articulations du pilote pour une pose (repère : axe arrière, y négatif = haut)
-function joints(p, a, turn) {
+export function joints(p, a, turn) {
   const ca = Math.cos(a), sa = Math.sin(a), w = ([x, y]) => [x * ca + y * sa, -x * sa + y * ca];
   const g = turn ? POIGNEES_T.map(w) : [w(POIGNEE), w(POIGNEE)]; let hip, sh, head, f = w(PIED), f2 = f, h = g[0], h2 = g[1], bow = 11, r2 = -a, hrot = 0;
   if (p === 'sol') { hip = w([70, -140]); sh = [hip[0] - 94, hip[1] + 34]; head = [sh[0] - 62, sh[1] - 40]; h2 = g[0]; h = [sh[0] - 30, Math.min(58, sh[1] + 128)]; bow = -14; hrot = -.6; }

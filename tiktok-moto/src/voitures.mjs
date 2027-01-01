@@ -1,0 +1,32 @@
+// Petites voitures anciennes (citadine et fourgon). Même repère que les camions : essieu avant x=0, sol y=0, avant à droite.
+import { P } from './core.mjs'; import { outils, fumee } from './camions.mjs';
+const { f, l, R, dans, rouille, plaque, bosse, fele, roue, chauffeur, poing, corde, hop, debut } = outils, K = '#15130f', sn = Math.sin;
+const phare = (c, x, y, r) => { c.fillStyle = '#f2d97a'; c.strokeStyle = K; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); l(c, `M ${x - r * .6} ${y - r * .6} L ${x + r * .5} ${y + r * .6} M ${x - r * .6} ${y + r * .5} L ${x} ${y}`, 1.7); };
+const mini = (c, x, y, o, fn) => { c.save(); c.translate(x, y); c.scale(.92, .92); fn(c, 0, 0, o); c.restore(); };
+// La vieille citadine : carrée, rouillée, portière d'une autre voiture, bagages sur le toit
+export function citadine(c, o) {
+  const b = '#4f9d98', b2 = '#86c2ba', h = hop(o, 1) * .9, rot = o.rot || 0; debut(c, o); c.beginPath(); c.ellipse(-145, 2, 262, 9, 0, 0, 7); c.fill(); fumee(c, -388, -34, o.t, .62);
+  f(c, R(-345, -52, 395, 18), '#3b342e', 3); c.save(); c.translate(0, h);
+  // galerie : valises, chaise, ballon d'eau
+  f(c, R(-290, -226, 190, 8), '#57504a', 2.6); l(c, 'M -280 -218 l 0 8 M -196 -218 l 0 8 M -112 -218 l 0 8', 5); f(c, R(-280, -266, 86, 40), '#a5533f', 3); l(c, 'M -262 -266 l 0 40 M -212 -266 l 0 40', 3); f(c, R(-250, -272, 24, 7), '#3b342e', 2); f(c, R(-188, -254, 76, 28), '#d9b04a', 3); f(c, R(-268, -290, 66, 24), '#5f7fa5', 3); l(c, 'M -150 -256 l 26 -44 M -128 -256 l -18 -40 M -152 -284 l 34 0', 8); l(c, 'M -150 -256 l 26 -44 M -128 -256 l -18 -40 M -152 -284 l 34 0', 4, '#b98d5a'); corde(c, -292, -222, -98, -222, -78);
+  const ca = P('M -372 -48 L -374 -118 Q -370 -134 -352 -138 L -318 -200 Q -310 -212 -290 -212 L -110 -212 Q -92 -210 -80 -196 L -30 -136 L 58 -124 Q 84 -119 87 -96 L 89 -44 L 52 -40 Q 46 -90 0 -92 Q -46 -90 -52 -40 L -238 -40 Q -244 -90 -290 -92 Q -336 -90 -342 -40 Z M -298 -197 L -324 -143 L -216 -142 L -216 -197 Z M -204 -197 L -204 -141 L -48 -138 L -90 -194 Z', .7);
+  c.fillStyle = '#5b4a3c'; c.fillRect(-236, -176, 30, 40); mini(c, -128, -168, o, chauffeur); f(c, ca, b, 3.6, 'evenodd');
+  dans(c, ca, () => { c.fillStyle = b2; c.fillRect(-312, -209, 214, 8); c.fillRect(-370, -116, 300, 7); for (const [x, y, r, k] of [[-356, -62, 22, 3], [-330, -124, 13, 4], [-240, -58, 18, 5], [64, -60, 22, 6], [-10, -116, 15, 7], [-300, -208, 11, 8], [36, -120, 10, 9]]) rouille(c, x, y, r, k); }, 'evenodd');
+  c.save(); c.translate(-206, -136); c.rotate(sn(o.t * 27) * .012); const po = f(c, 'M 0 0 L 146 3 L 152 40 Q 140 52 138 88 L 4 90 Z', '#d9a441', 3); dans(c, po, () => { rouille(c, 20, 82, 18, 11); rouille(c, 128, 36, 12, 12); }); l(c, 'M 10 16 l 24 1', 6); l(c, 'M 11 16 l 22 1', 2.6, '#d6cfc0'); bosse(c, 62, 46, .8); c.restore();
+  plaque(c, -268, -116, 46, 30, '#b9645a', .08); l(c, 'M -322 -143 L -290 -170 M -318 -168 L -296 -143', 3.6, '#b98d4a'); fele(c, -84, -158, .7); mini(c, -128, -168, o, poing);
+  f(c, 'M -24 -139 L 30 -132 L 26 -126 L -26 -132 Z', '#3a8580', 2.4); phare(c, 70, -98, 14); c.save(); c.translate(38, -58); c.rotate(.1 + sn(o.t * 24) * .05); const pc = f(c, R(0, 0, 62, 18), '#b3ada2', 3); dans(c, pc, () => rouille(c, 44, 10, 13, 14)); c.restore(); corde(c, 52, -84, 94, -48, 14); f(c, R(-388, -62, 34, 16), '#8f8a80', 3); f(c, R(-378, -104, 12, 24), '#b8352b', 2.6);
+  c.save(); c.translate(-62, -148); c.rotate(.2 + sn(o.t * 19) * .15); f(c, R(-5, -16, 11, 20), '#55504a', 2.4); c.restore(); l(c, `M -96 -210 Q -120 -250 ${-150 + sn(o.t * 21) * 9} -282`, 3); c.restore();
+  roue(c, -290, 41, rot, 4, '#b9a98d'); roue(c, 0, 41, rot + 2, 6, '#8a5a3a'); c.restore();
+}
+// Le vieux fourgon : deux couleurs, rideaux, vélo et matelas sur le toit
+export function fourgon(c, o) {
+  const b = '#e07b39', cr = '#efe3c6', h = hop(o, 2), rot = o.rot || 0; debut(c, o); c.beginPath(); c.ellipse(-180, 2, 300, 10, 0, 0, 7); c.fill(); fumee(c, -446, -40, o.t, .7); f(c, R(-400, -58, 440, 20), '#3b342e', 3); c.save(); c.translate(0, h);
+  f(c, R(-380, -320, 350, 8), '#57504a', 2.6); f(c, 'M -364 -320 Q -372 -352 -340 -352 L -196 -350 Q -176 -350 -180 -320 Z', '#c9708a', 3); l(c, 'M -330 -350 l 0 30 M -290 -351 l 0 31 M -250 -351 l 0 31 M -214 -350 l 0 30', 2.2); f(c, R(-166, -364, 66, 44), '#5f8fb5', 3); f(c, R(-92, -350, 44, 30), '#d8b32e', 3); corde(c, -384, -316, -28, -316, -96);
+  const ca = P('M -440 -48 L -440 -280 Q -436 -306 -410 -306 L 8 -306 Q 34 -304 43 -282 L 66 -184 Q 77 -152 77 -122 L 77 -46 L 54 -42 Q 47 -96 0 -98 Q -47 -96 -54 -42 L -276 -42 Q -283 -96 -330 -98 Q -377 -96 -384 -42 Z M -62 -284 L -62 -188 L 50 -188 L 28 -284 Z M -176 -284 L -176 -190 L -82 -190 L -82 -284 Z M -288 -284 L -288 -190 L -194 -190 L -194 -284 Z M -414 -280 L -414 -190 L -306 -190 L -306 -284 L -408 -284 Z', .7);
+  c.fillStyle = '#6b5a4b'; c.fillRect(-60, -250, 26, 66); chauffeur(c, 0, -230, o); c.fillStyle = '#c65b52'; c.fillRect(-410, -284, 104, 40); c.fillStyle = '#d7c77d'; c.fillRect(-286, -284, 40, 94); f(c, ca, cr, 3.6, 'evenodd');
+  dans(c, ca, () => { c.fillStyle = b; c.fillRect(-445, -170, 530, 130); l(c, 'M -445 -170 L 90 -170', 3.4); for (const [x, y, r, k] of [[-420, -70, 28, 21], [-250, -60, 20, 22], [-120, -56, 18, 23], [60, -70, 24, 24], [-430, -296, 14, 25], [-130, -300, 13, 26], [38, -176, 15, 27], [-300, -160, 14, 28]]) rouille(c, x, y, r, k); }, 'evenodd');
+  l(c, 'M -62 -180 L -66 -46 M 66 -176 L 58 -100 M -186 -180 L -186 -46', 2.6); c.save(); c.translate(-184, -166); c.rotate(sn(o.t * 24) * .01); f(c, 'M 0 0 L 112 2 L 112 116 L 2 116 Z', '#8a9a5b', 3); l(c, 'M 12 24 l 24 0', 6); l(c, 'M 13 24 l 22 0', 2.6, '#d6cfc0'); bosse(c, 50, 60, .9); rouille(c, 90, 100, 15, 31); c.restore();
+  plaque(c, -268, -118, 56, 38, '#7f97a8', -.07); l(c, 'M -44 -150 l 24 0', 6); l(c, 'M -43 -150 l 22 0', 2.6, '#d6cfc0'); fele(c, 30, -254, .8); poing(c, 4, -232, o); phare(c, 58, -126, 17); l(c, 'M 52 -96 L 74 -96 M 52 -88 L 74 -88', 2.4);
+  c.save(); c.translate(26, -62); c.rotate(.08 + sn(o.t * 22) * .05); const pc = f(c, R(0, 0, 64, 20), '#b3ada2', 3); dans(c, pc, () => rouille(c, 46, 12, 14, 33)); c.restore(); corde(c, 44, -92, 84, -54, 14); f(c, R(-452, -66, 32, 18), '#8f8a80', 3); c.save(); c.translate(64, -226); c.rotate(.12 + sn(o.t * 18) * .12); f(c, R(-6, 0, 13, 34), '#55504a', 2.6); c.restore(); c.restore();
+  roue(c, -330, 45, rot, 5, '#8a5a3a'); roue(c, 0, 45, rot + 2, 8, '#c9bfa8'); c.restore();
+}

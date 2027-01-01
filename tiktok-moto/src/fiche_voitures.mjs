@@ -1,0 +1,3 @@
+import { createCanvas, G } from './core.mjs'; import { citadine, fourgon } from './voitures.mjs'; import { chien, chat } from './chien.mjs'; import fs from 'fs';
+const cv = createCanvas(1500, 1000), c = cv.getContext('2d'); c.fillStyle = '#fdfcfa'; c.fillRect(0, 0, 1500, 1000); G.boil = 1; citadine(c, { x: 560, y: 440, t: 2.2, rot: 1 }); fourgon(c, { x: 1310, y: 440, t: 3.1, rot: 1, poing: 1 });
+c.save(); c.translate(0, 0); chien(c, { x: 480, y: 860, s: .58, t: 1, ph: 0 }); chat(c, { x: 850, y: 860, s: .6, t: 1, ph: 0 }); c.restore(); fs.writeFileSync(process.argv[2], cv.toBuffer('image/jpeg', 92));

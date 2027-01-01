@@ -83,3 +83,5 @@ export function camionRemorque(c, o) {
 }
 // boulon / écrou qui se détache
 export const boulon = (c, x, y, a) => { c.save(); c.translate(x, y); c.rotate(a); f(c, 'M -6 -5 L 0 -8 L 6 -5 L 6 4 L 0 8 L -6 4 Z', '#9a8f86', 2); c.restore(); };
+
+export const outils = { f, l, R, dans, rouille, plaque, bosse, fele, roue, chauffeur, poing, corde, hop, debut };

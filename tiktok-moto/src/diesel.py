@@ -4,7 +4,8 @@ R=48000;D=60;N=R*D;ta=np.arange(N)/R;J=json.load(open(sys.argv[1]));tf=np.arange
 bw=lambda u,a,b,o=2:sg.sosfilt(sg.butter(o,[a,b],'band',fs=R,output='sos'),u); pk=lambda u,f,q:sg.lfilter(*sg.iirpeak(f,q,fs=R),u); up=lambda v:np.interp(ta,tf,v)
 liss=lambda v,n:np.convolve(np.pad(v,n,'edge'),np.hanning(2*n+1)/np.hanning(2*n+1).sum(),'valid')
 # r0/r1: cadence d'explosion ralenti/plein gaz, claq: claquement diesel, turbo: sifflement, notes: klaxon
-PAR={'bleu':dict(r0=31,r1=62,claq=1.25,turbo=.0,corps=(118,245,470),notes=(392,494),trem=0,g=11),'gris':dict(r0=27,r1=54,claq=.8,turbo=1,corps=(96,190,380),notes=(185,233,277),trem=0,g=22),'blanc':dict(r0=35,r1=70,claq=1.05,turbo=.45,corps=(135,275,540),notes=(587,740),trem=9,g=33)}
+PAR={'bleu':dict(r0=31,r1=62,claq=1.25,turbo=.0,corps=(118,245,470),notes=(392,494),trem=0,g=11),'gris':dict(r0=27,r1=54,claq=.8,turbo=1,corps=(96,190,380),notes=(185,233,277),trem=0,g=22),'blanc':dict(r0=35,r1=70,claq=1.05,turbo=.45,corps=(135,275,540),notes=(587,740),trem=9,g=33),
+ 'citadine':dict(r0=58,r1=118,claq=.75,turbo=.25,corps=(150,300,640),notes=(466,587),trem=0,g=44),'fourgon':dict(r0=50,r1=104,claq=.7,turbo=.3,corps=(118,250,560),notes=(392,466),trem=0,g=55)}
 L=np.zeros(N);Rr=np.zeros(N);KL=np.zeros(N)
 for k,p in PAR.items():
     if k not in J: continue

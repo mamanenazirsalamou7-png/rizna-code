@@ -1,4 +1,4 @@
-# Son de l'épisode du chien, 100 % synthétique : musique de poursuite, pattes, aboiements, glissades, cris. usage: son_chien.py ev.json sortie.wav
+# Son de l'épisode du chien, 100 % synthétique : musique de poursuite, pattes, aboiements, glissades, cris. usage: son_chien.py ev.json sortie.wav moteur.wav
 import sys,json,numpy as np,scipy.signal as sg,scipy.io.wavfile as w
 R=48000;D=60;N=R*D;J=json.load(open(sys.argv[1]));EV=J['EV'];rg=np.random.default_rng(5);ta=np.arange(N)/R;tf=np.arange(D*60)/60;PI2=2*np.pi
 bp=lambda u,a,b,o=2:sg.sosfilt(sg.butter(o,[a,b],'band',fs=R,output='sos'),u); up=lambda v:np.interp(ta,tf,v)
@@ -76,9 +76,9 @@ for a in(12.45,42.15): k=T(.09);add(fx,a,sum(np.sin(PI2*f*k) for f in(410,870,13
 for a in np.arange(43.9,45.4,.55): k=T(.05);add(fx,a,bp(rg.standard_normal(len(k)),2500,8000)*np.exp(-k/.008),.5)
 for a,f in((51.4,0),(56.5,2)): [add(fx,a+i*.06,pizz(m+f,.3),.22) for i,m in enumerate((84,88,91,96))]
 env=np.sqrt(sg.sosfilt(sg.butter(1,7,fs=R,output='sos'),fx**2).clip(0));env/=np.percentile(env,99.5)
-mus/=np.sqrt((mus**2).mean());fx/=np.sqrt((fx**2).mean());y=mus*.9*(1-.28*np.clip(env,0,1))+fx*.8
+mus/=np.sqrt((mus**2).mean());fx/=np.sqrt((fx**2).mean());_,mo=w.read(sys.argv[3]);mo=mo[:N].mean(1)/32768;mo/=np.sqrt((mo**2).mean());y=mus*.5*(1-.28*np.clip(env,0,1))+fx*.68+mo*.95
 def rev(u,sd): r=np.random.default_rng(sd);m=int(.2*R);h=r.standard_normal(m)*np.exp(-np.arange(m)/R/.05)*.014;h[0]=1;return sg.fftconvolve(u,h)[:N]
 st=np.stack([rev(y,1),rev(y,2)],1);st=sg.sosfilt(sg.butter(2,45,'high',fs=R,output='sos'),st,0);st/=np.percentile(np.abs(st),99.3);st=np.tanh(st*1.15);st[-int(.15*R):]*=np.linspace(1,0,int(.15*R))[:,None]
 w.write(sys.argv[2],R,(st*31000).astype(np.int16))
 e=lambda x,a,b:20*np.log10(np.sqrt((x[int(a*R):int(b*R)]**2).mean())+1e-6)
-for n,a,b in(('debut',0,2),('glissade',4.3,5.8),('chat',24,26),('pause',34.5,35.8),('inversion',51,54),('fin',57,59)): print(n,'musique %.1f bruitages %.1f mix %.1f'%(e(mus*.9,a,b),e(fx*.8,a,b),e(st[:,0],a,b)))
+for n,a,b in(('debut',0,2),('glissade',4.3,5.8),('chat',24,26),('pause',34.5,35.8),('inversion',51,54),('fin',57,59)): print(n,'musique %.1f bruitages %.1f moteur %.1f mix %.1f'%(e(mus*.5,a,b),e(fx*.68,a,b),e(mo*.95,a,b),e(st[:,0],a,b)))

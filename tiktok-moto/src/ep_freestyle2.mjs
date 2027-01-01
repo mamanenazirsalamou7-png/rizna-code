@@ -1,5 +1,5 @@
 // ÉPISODE 3, 60 s : figures toutes nouvelles et numérotées, suivies par une vieille petite voiture fixe à l'image. Mêmes commandes que ep_un_camion.mjs
-import { film } from './scene_moto.mjs'; import { K as KF, txt, pop } from './core.mjs';
+import { film } from './scene_moto.mjs'; import { G, K as KF, txt, pop } from './core.mjs'; G.sansTexte = true;
 const FIN = 56.9, L = [
   ['LA MOTO TOURNE SEULE', 'attend', 1.8, { H: 400, a: .25, tours: 2, x: 430 }], ['LES POMPES', 'pompes', 2, { a: .04, x: 430 }], ['LE GRAND TOUR', 'tour', 1.6, { H: 440, a: .2, x: 440 }], ['LE JOURNAL', 'journal', 2.1, { a: .5, x: 500 }], ['LA TOUPIE AU SOL', 'assis', 1.3, { H: 4, a: .1, plat: 2, x: 440 }],
   ['LA CORDE À SAUTER', 'corde', 2.2, { a: .03, x: 450 }], ['L’OISEAU', 'oiseau', 1.6, { H: 400, a: .2, x: 440 }], ['CONDUIRE AVEC LES PIEDS', 'pieds', 1.9, { a: .55, x: 520 }], ['IL PORTE SA MOTO', 'porte', 2.3, { a: .02, porte: 1, x: 420 }], ['DOUBLE SALTO AVANT', 'assis', 1.6, { H: 550, a: .2, tours: -2, x: 440 }],

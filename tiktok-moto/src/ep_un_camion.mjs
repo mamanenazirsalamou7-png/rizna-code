@@ -1,6 +1,6 @@
 // ÉPISODE 1, 60 s : un vieux camion poursuit la moto. Le camion reste FIXE à l'image, l'écart est constant, le pilote regarde toujours devant.
 // node src/ep_un_camion.mjs i n out.mp4 | planche | json dossier | controle | liste
-import { film } from './scene_moto.mjs'; import { K as KF, txt, pop } from './core.mjs';
+import { film } from './scene_moto.mjs'; import { G, K as KF, txt, pop } from './core.mjs'; G.sansTexte = true;
 const FIN = 56.8, MOTO = 735, ECART = 285;
 const L = [
   ['leve', .7, { turn: 1, a: .62 }], ['sol', 1.5, { turn: 1, a: 1.28 }], ['superman', 1.4, { H: 430, a: .28 }], ['surf', 1.9, { a: .05 }], ['assis', 1.25, { H: 410, a: .3, tours: 1 }], ['sieste', 2, { a: .5 }], ['talons', 1.2, { H: 390, a: .3 }],

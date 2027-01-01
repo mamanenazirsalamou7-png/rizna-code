@@ -53,6 +53,7 @@ export function ik(a, b, l1, l2, dir) {
   return [a, [a[0] + dx / d * x - dy / d * h, a[1] + dy / d * x + dx / d * h], e];
 }
 export function txt(c, s, x, y, size, o = {}) {
+  if (G.sansTexte) return; // les épisodes sont sans aucun mot à l'image
   c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); if (o.sc != null) c.scale(o.sc, o.sc);
   c.font = `${size}px ${o.font || 'Lucky'}`; c.textAlign = o.align || 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
   if (o.ow !== 0) { c.strokeStyle = o.stroke || INK; c.lineWidth = o.ow || size * .2; c.strokeText(s, 0, size * .07); if (o.drop !== 0) { c.strokeText(s, 0, size * .07 + size * .08); } }

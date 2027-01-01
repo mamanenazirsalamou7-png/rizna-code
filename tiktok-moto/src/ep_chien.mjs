@@ -1,6 +1,6 @@
 // ÉPISODE 2, 60 s : QUI PROMÈNE QUI ? Un chien tire un homme au bout d'une corde. node src/ep_chien.mjs i n out.mp4 | planche s.jpg t… | json dossier
 import { createCanvas, G, K as KF, W, H, rnd, smooth, clamp, lerp, txt, pop } from './core.mjs'; import { arm, leg, torso, tete, TEINTES, traitPilote } from './pilote.mjs'; import { bande, LT_ } from './decor.mjs'; import { mixq, trait, nuage, etinc, accessoire } from './figures.mjs'; import { chien, chat } from './chien.mjs'; import { fourgon } from './voitures.mjs'; import { spawn } from 'child_process'; import { once } from 'events'; import fs from 'fs';
-const F = 60, D = 60, N = F * D, V0 = 7000, S = .68, SC = .56, LANE = 1000, NEZV = 335, VAN0 = NEZV - 92, TR = .18, PI = Math.PI, K = '#15130f', T = TEINTES.noir, SOL = 1040, s = Math.sin, co = Math.cos, m = (v, n) => ((v % n) + n) % n; traitPilote(5);
+const F = 60, D = 60, N = F * D, V0 = 7000, S = .68, SC = .56, LANE = 1000, NEZV = 335, VAN0 = NEZV - 92, TR = .18, PI = Math.PI, K = '#15130f', T = TEINTES.noir, SOL = 1040, s = Math.sin, co = Math.cos, m = (v, n) => ((v % n) + n) % n; traitPilote(5); G.sansTexte = true;
 // --- poses de l'homme (y=0 sol, x=0 sous lui). rope : d'où part la corde
 const pas = (c, q, r = 104) => { const u = s(c + q); return [co(c + q) * r, -13 - Math.max(0, u) * 78]; };
 const base = { a: 1, a2: 1, k: -1, k2: -1, hrot: 0, r: 0, r2: 0, bow: 8 };

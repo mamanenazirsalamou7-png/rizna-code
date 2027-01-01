@@ -1,5 +1,5 @@
 // ÉPISODE 3, 60 s : figures toutes nouvelles et numérotées, suivies par une vieille petite voiture fixe à l'image. Mêmes commandes que ep_un_camion.mjs
-import { film } from './scene_moto.mjs'; import { G, K as KF, txt, pop } from './core.mjs'; G.sansTexte = true;
+import { fileURLToPath } from 'url'; import { film } from './scene_moto.mjs'; import { G, K as KF, txt, pop } from './core.mjs'; G.sansTexte = true;
 const FIN = 56.9, L = [
   ['LA MOTO TOURNE SEULE', 'attend', 1.8, { H: 400, a: .25, tours: 2, x: 430 }], ['LES POMPES', 'pompes', 2, { a: .04, x: 430 }], ['LE GRAND TOUR', 'tour', 1.6, { H: 440, a: .2, x: 440 }], ['LE JOURNAL', 'journal', 2.1, { a: .5, x: 500 }], ['LA TOUPIE AU SOL', 'assis', 1.3, { H: 4, a: .1, plat: 2, x: 440 }],
   ['LA CORDE À SAUTER', 'corde', 2.2, { a: .03, x: 450 }], ['L’OISEAU', 'oiseau', 1.6, { H: 400, a: .2, x: 440 }], ['CONDUIRE AVEC LES PIEDS', 'pieds', 1.9, { a: .55, x: 520 }], ['IL PORTE SA MOTO', 'porte', 2.3, { a: .02, porte: 1, x: 420 }], ['DOUBLE SALTO AVANT', 'assis', 1.6, { H: 550, a: .2, tours: -2, x: 440 }],
@@ -9,9 +9,10 @@ const FIN = 56.9, L = [
 const fixe = L.reduce((a, q) => a + (q[3].H ? q[2] + .3 : .32), 0), k = (FIN - fixe) / L.reduce((a, q) => a + (q[3].H ? 0 : q[2]), 0);
 const EV = [], KX = []; let t = 0; L.forEach(([nom, p, d, o], i) => { const D = o.H ? d : d * k; EV.push({ t, p, d: D, o, n: nom, num: i + 1, on: true }); KX.push(t + .3, o.x, t + D, o.x + 20); t += D; EV.push({ t, p: 'assis', d: .3, o: { a: .55 }, n: '', on: true }); t += o.H ? .3 : .32; }); EV.push({ t, p: 'mains', d: 60 - t, o: { a: .62 }, n: '', on: true }); KX.push(57.5, 470, 60, 480);
 const textes = (c, t) => { const e = EV.find(e => e.num && t >= e.t && t < e.t + e.d + .1); if (e) { const s = t < .2 ? 1 : pop(t, e.t, .22); txt(c, `N°${e.num}`, 540, 1275, 120, { fill: '#ffe14a', ow: 22, sc: s }); txt(c, e.n, 540, 1385, e.n.length > 18 ? 68 : 82, { ow: 20, sc: s }); } if (t > FIN + .2) { txt(c, 'QUEL NUMÉRO', 540, 330, 108, { ow: 26, sc: pop(t, FIN + .2, .3) }); txt(c, 'TU PRÉFÈRES ?', 540, 455, 108, { ow: 26, fill: '#ffe14a', sc: pop(t, FIN + .6, .3) }); } };
-if (process.argv[2] === 'liste') console.log(EV.filter(e => e.num).map(e => e.num + ' ' + e.t.toFixed(1) + ' ' + e.d.toFixed(1) + ' ' + e.n).join('\n')); else {
-  // mêmes règles que la vidéo 1 : voiture immobile à l'image, écart gardé, moto toujours devant, pilote tourné vers l'avant
+// mêmes règles que la vidéo 1 : voiture immobile à l'image, écart gardé, moto toujours devant, pilote tourné vers l'avant
   const NEZ = 415, KX2 = [0, 740]; for (const e of EV) if (e.num) { const x = e.p === 'tire' ? 635 : e.p === 'pousse' ? 765 : e.p === 'tour' || e.o.a < -.1 ? 690 : 740; KX2.push(e.t + .25, x, e.t + e.d, x); } KX2.push(60, 740); const X = t => KF(t, KX2);
   const C = { citadine: { nez: 96, ecart: t => X(t) - NEZ, y: [0, 1010, 60, 1010], frein: [], poings: [3.2, 12.2, 20.2, 28, 36, 46.5], chaud: 54.3, g: [0, 0, 60, 0], klax: [[.3, .3], [.7, .5], [6.9, .3], [7.3, .3], [13, .7], [20.4, .3], [20.8, .5], [27.6, .8], [34.9, .3], [35.3, .3], [41.2, .8], [46.3, .3], [46.7, .6], [52, .7]],
     son: [0, 330, 2, 430, 5, 380, 8, 480, 12, 390, 16, 470, 20, 360, 24, 460, 28, 380, 33, 470, 38, 370, 43, 460, 47, 350, 52, 440, 57, 420, 60, 520] } };
-  await film({ id: 'freestyle2', EV, X, YB: () => 1060, C, textes }); }
+  const EP = { id: 'freestyle2', EV, X, YB: () => 1060, C, textes };
+export const scene = fond => { C.citadine.chaud = undefined; return film({ ...EP, fond, importe: true }); };
+if (process.argv[1] === fileURLToPath(import.meta.url)) if (process.argv[2] === 'liste') console.log(EV.filter(e => e.num).map(e => e.num + ' ' + e.t.toFixed(1) + ' ' + e.d.toFixed(1) + ' ' + e.n).join('\n')); else await film(EP);

@@ -7,6 +7,7 @@ liss=lambda v,n:np.convolve(np.pad(v,n,'edge'),np.hanning(2*n+1)/np.hanning(2*n+
 PAR={'bleu':dict(r0=31,r1=62,claq=1.25,turbo=.0,corps=(118,245,470),notes=(392,494),trem=0,g=11),'gris':dict(r0=27,r1=54,claq=.8,turbo=1,corps=(96,190,380),notes=(185,233,277),trem=0,g=22),'blanc':dict(r0=35,r1=70,claq=1.05,turbo=.45,corps=(135,275,540),notes=(587,740),trem=9,g=33)}
 L=np.zeros(N);Rr=np.zeros(N);KL=np.zeros(N)
 for k,p in PAR.items():
+    if k not in J: continue
     rg=np.random.default_rng(p['g']);g=np.array(J[k]['g']);v=np.clip((1080-g)/820,0,1)**1.3;v=liss(v,9);dg=-np.gradient(liss(np.minimum(g,1100),8))*60
     thr=np.clip(.62+dg/700,.12,1.15);
     for f in J[k]['frein']: thr[(tf>f)&(tf<f+.5)]=.1; thr[(tf>=f+.5)&(tf<f+1.1)]=1.1

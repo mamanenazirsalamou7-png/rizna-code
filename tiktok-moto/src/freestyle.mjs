@@ -1,6 +1,6 @@
 // Freestyle 60 s calé sur le son : node src/freestyle.mjs i n sortie.mp4 | planche sortie.jpg t1 t2… | liste
 import { createCanvas, G, W, H, rnd, smooth, clamp, lerp } from './core.mjs'; import { motocross, joints, POIGNEE, PIED, traitMoto } from './motocross.mjs'; import { arm, leg, torso, tete, TEINTES, traitPilote } from './pilote.mjs'; import { bande, SOL, LT_ } from './decor.mjs'; import { spawn } from 'child_process'; import { once } from 'events'; import fs from 'fs';
-const F = 60, D = 60, N = D * F, V = 7000, S = .68, TR = .2, PI = Math.PI, SON = JSON.parse(fs.readFileSync(new URL('../out/free/son.json', import.meta.url))); traitMoto(4.8); traitPilote(5);
+const F = 60, D = 60, N = D * F, V = 7000, S = .68, TR = .2, PI = Math.PI, SON = JSON.parse(fs.readFileSync(new URL('./rythme.json', import.meta.url))); traitMoto(4.8); traitPilote(5);
 const env = f => SON.env[clamp(f, 0, SON.env.length - 1) | 0];
 // Poses libres. B = repère moto (tourne avec elle), M = repère monde. 67 = sol
 const h0 = POIGNEE, p0 = PIED, s = Math.sin;
@@ -61,6 +61,6 @@ function frame(f) {
   c.restore();
 }
 const ar = process.argv.slice(2);
-if (ar[0] === 'liste') { for (const e of EV) if (e.n) console.log(e.t.toFixed(2), e.d, e.n, e.on ? 'gaz' : '-'); }
+if (ar[0] === 'json') console.log(JSON.stringify(EV)); else if (ar[0] === 'liste') { for (const e of EV) if (e.n) console.log(e.t.toFixed(2), e.d, e.n, e.on ? 'gaz' : '-'); }
 else if (ar[0] === 'planche') { const ts = ar.slice(2).map(Number), n = 6, w = 320, h = 400, o = createCanvas(n * w, Math.ceil(ts.length / n) * h), d = o.getContext('2d'); ts.forEach((t, i) => { frame(Math.min(N - 1, Math.round(t * F))); const Z = process.env.ZOOM; Z ? d.drawImage(cv, clamp(st[Math.round(t * F)].x - 190, 0, 560), clamp(SOL + st[Math.round(t * F)].y - 460, 0, 9999), 520, 650, (i % n) * w, Math.floor(i / n) * h, w, h) : d.drawImage(cv, 0, 60, 1080, 1350, (i % n) * w, Math.floor(i / n) * h, w, h); }); fs.writeFileSync(ar[1], o.toBuffer('image/jpeg', 92)); }
 else { const a = Math.round(N * ar[0] / ar[1]), b = Math.round(N * (+ar[0] + 1) / ar[1]), ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', F, '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-threads', '1', ar[2]], { stdio: ['pipe', 'inherit', 'inherit'] }); for (let f = a; f < b; f++) { frame(f); if (!ff.stdin.write(Buffer.from(c.getImageData(0, 0, W, H).data.buffer))) await once(ff.stdin, 'drain'); } ff.stdin.end(); await once(ff, 'close'); }

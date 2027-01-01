@@ -1,0 +1,13 @@
+import { createCanvas, G, W, H, txt } from './core.mjs'; import { pilote, tete, POSES, TEINTES } from './pilote.mjs'; import fs from 'fs';
+const out = process.argv[2]; fs.mkdirSync(out, { recursive: true }); G.t = 1; const cv = createCanvas(W, H), c = cv.getContext('2d');
+const bg = () => { c.fillStyle = '#b89760'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(40,20,10,.45)'; c.lineWidth = 4; for (let i = 0; i < 34; i++) { const x = (i * 353) % 1100, y = (i * 617) % 1900; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 30, y + 7, x + 40 + i * 2, y + 2); c.stroke(); } };
+const at = (x, y, s, f) => { c.save(); c.translate(x, y); c.scale(s, s); f(); c.restore(); }, save = n => fs.writeFileSync(`${out}/${n}.jpg`, cv.toBuffer('image/jpeg', 94));
+const sol = (x, y, w) => { c.strokeStyle = '#1d1613'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - w, y); c.lineTo(x + w, y); c.stroke(); };
+const moto = a => { c.save(); c.translate(0, -52); c.rotate(-a); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 5; c.setLineDash([12, 10]); for (const x of [-20, 222]) { c.beginPath(); c.arc(x, 0, 50, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-90, -78); c.lineTo(60, -66); c.lineTo(132, -138); c.lineTo(222, 0); c.stroke(); c.restore(); c.setLineDash([]); };
+bg(); txt(c, 'LE PILOTE', 540, 130, 130, { ow: 24 }); txt(c, 'Étape 1 : le personnage', 540, 236, 50, { font: 'Lilita', fill: '#ffe14a', ow: 12 });
+[['debout', 'DEBOUT', 190, 790, 1.22], ['salut', 'IL SALUE', 510, 790, 1.22], ['course', 'IL COURT', 870, 790, 1.22], ['assis', 'SUR LA MOTO', 150, 1290, 1.06, 0], ['leve', 'DEBOUT SUR LA MOTO', 660, 1290, 1.06, 0]].forEach(([p, l, x, y, s, m]) => { sol(x + (m != null ? 110 : 0), y, m != null ? 235 : 150); at(x, y, s, () => { if (m != null) moto(m); pilote(c, POSES[p]); }); txt(c, l, x + (m != null ? 110 : 0), y + 46, 40, { ow: 11 }); });
+// main au sol : la moto est presque verticale
+sol(540, 1790, 440); at(560, 1790, 1.15, () => { c.save(); c.translate(70, 0); c.translate(0, -52); c.rotate(-1.2); c.translate(20, 52); moto(0); c.restore(); pilote(c, POSES.sol); }); txt(c, 'LA MAIN AU SOL', 540, 1838, 44, { ow: 11 });
+save('pilote_noir_poses');
+bg(); txt(c, 'QUELLE COULEUR ?', 540, 140, 104, { ow: 22 });
+[['noir', 'A', 'TOUT NOIR', 200], ['brun', 'B', 'PEAU NOIRE', 540], ['blanc', 'C', 'TOUT BLANC', 880]].forEach(([k, n, l, x]) => { sol(x, 980, 140); at(x, 980, 1.5, () => pilote(c, POSES.debout, TEINTES[k])); txt(c, n, x, 1050, 90, { fill: '#ffe14a', ow: 18 }); txt(c, l, x, 1124, 46, { ow: 11 }); tete(c, x, 1290, 104, TEINTES[k]); at(x - 70, 1810, .95, () => { moto(0); pilote(c, POSES.assis, TEINTES[k]); }); }); save('pilote_couleurs');

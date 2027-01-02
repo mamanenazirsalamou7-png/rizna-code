@@ -59,30 +59,55 @@ function defonce(t) {
   const z = 1.05 + (boum ? .05 * Math.exp(-b * 4) : 0);
   return { fond: 'ouvert', css: `translate(${s * 26}px,${s * 30}px) scale(${z})`, avant: svg(g(`translate(${540 + s * 26} ${960 + s * 30}) scale(${z}) translate(-540 -960)`, c)) };
 }
-// E. Sous le lit : les chaussures passent, puis la tête à l'envers
-export const T_TETE = 2.35;
-function sousLeLit(t) {
-  const i = im(t), k = i >> 2, marche = t < 1.1, x = marche ? -560 + t / 1.1 * 620 : 60, vu = t > T_TETE;
-  const non = t > 1.45 && t < 2.0, q = doux((t - T_TETE) / .16), reb = vu ? Math.sin((t - T_TETE) * 26) * 40 * Math.exp(-(t - T_TETE) * 6) : 0;
-  const saut = vu ? -Math.abs(Math.sin(Math.min(1, (t - T_TETE) / .3) * Math.PI)) * 60 : 0, trem = Math.sin(i * 2.1) * (vu ? 5 : 2);
-  const jambes = g(`translate(${x} ${-330 - (marche ? Math.abs(Math.sin(t * 11)) * 22 : 0)}) rotate(${marche ? Math.sin(t * 11) * 2.5 : 0} 540 1300) scale(1.22)`, homme({ corde: false, frappe: 0 }));
-  const tete = vu ? g(`translate(${540 + 450 * 1.32} ${650 + 366 * 1.32 - (1 - q) * 720 + reb}) rotate(180) scale(1.32)`, p('M404 320V620H496V320Z', '#8a5330', 4.5), nu('M408 360Q450 420 492 360V384Q450 436 408 384Z', '#6c3d22'), teteHomme({ bouche: t < T_TETE + .9 ? H_OUV[(i >> 1) % 6] : 'sourire', sourcils: t < T_TETE + .9 ? -8 : -4, angle: Math.sin(t * 9) * 5 * Math.exp(-(t - T_TETE) * 1.5) })) : '';
-  const lattes = [0, 1, 2, 3].map((j) => p(`M-20 ${70 + j * 105}H1100V${128 + j * 105}H-20Z`, '#3a2313', 5)).join('');
-  const frange = (() => { let d = 'M-20 470H1100V560'; for (let j = 0; j < 28; j++) d += `L${1080 - j * 40} ${j % 2 ? 560 : 610}`; return p(d + 'Z', '#8c2f24', 6) + p('M-20 505H1100', 'none', 12, '#d9a441'); })();
-  const S = .7, s1 = g(`translate(${-310 + trem} ${1060 + saut}) scale(${S})`, sourisDebout({ humeur: vu || non ? 'peur' : 'malin', bouche: non ? 'cri' : vu ? (k % 2 ? 'grimace' : 'cri') : 'ferme', regard: vu ? 10 : marche ? -10 + t * 18 : 0, sourcil: 20, geste: vu ? doux((t - T_TETE - .9) / .25) : 0, angle: trem * .6 }));
-  const s2 = g(`translate(${440 - trem} ${1095 + saut * .8}) scale(.84)`, complice({ bouche: non || vu ? 'rire' : 'sourire', yeux: true, angle: -trem * .6, sourcils: vu || non ? 34 : 0 }));
-  return { fond: 'casse', css: 'translate(0px,-60px) scale(1.25)', avant: svg(ombre(x + 550, 1345, 380, 30) + jambes + tete + `<rect y="-10" width="1080" height="480" fill="#1d110a"/>` + lattes + frange
-    + p('M-10 470H70V1460H-10ZM1010 470H1090V1460H1010Z', '#4e2f18', 7) + `<rect y="1340" width="1080" height="600" fill="url(#noir)"/>` + s1 + s2 + `<rect width="1080" height="1920" fill="url(#coin)"/>`,
+// E. Sous le lit. Dessin commun aux deux moments (cachette, puis discussion)
+const LATTES = [0, 1, 2, 3].map((j) => p(`M-20 ${70 + j * 105}H1100V${128 + j * 105}H-20Z`, '#3a2313', 5)).join('');
+const FRANGE = (() => { let d = 'M-20 470H1100V560'; for (let j = 0; j < 28; j++) d += `L${1080 - j * 40} ${j % 2 ? 560 : 610}`; return p(d + 'Z', '#8c2f24', 6) + p('M-20 505H1100', 'none', 12, '#d9a441'); })();
+const sandale = (y, a) => g(`translate(838 ${y}) rotate(${a} 0 -500)`, // avant-bras qui pend du lit + sandale
+  p('M-44 -600C-50 -300 -40 -120 -32 0H34C44 -120 54 -300 50 -600Z', '#8a5330', 5), nu('M20 -600C24 -300 16 -120 8 -4H32C42 -120 50 -300 47 -600Z', '#6c3d22'),
+  p('M-46 30C-66 110 -74 190 -58 260C-46 306 46 306 58 260C74 190 62 110 46 30Z', '#1f6fb0', 6), p('M-34 50C-50 120 -56 190 -44 246C-34 280 34 280 44 246C56 190 48 120 34 50Z', '#57a7e0', 4), p('M0 226C-10 180 -40 150 -52 130M0 226C10 180 40 150 52 130', 'none', 17), p('M0 226C-10 180 -40 150 -52 130M0 226C10 180 40 150 52 130', 'none', 9, '#f2c14e'),
+  p('M-46 -14C-62 10 -62 54 -42 74C-20 90 26 90 46 74C64 52 60 8 44 -14Z', '#8a5330', 5), p('M-20 82C-26 62 -24 46 -18 34M4 86C0 66 2 48 6 36M28 82C26 64 28 48 32 36', 'none', 3.6));
+const goutte = (x, y, q) => q > 0 && q < 1 ? p(`M${x} ${y + q * 90}q-16 26 0 36q16 -10 0 -36Z`, '#9fd8f5', 4) : '';
+function dessousLit({ x = 60, dy = 0, rot = 0, tete = null, teteY = 0, bras = '', s1, s2, trem = 0, saut = 0, serre = 0, plus = '', zoom = 1 }) {
+  const jambes = g(`translate(${x} ${-330 - dy}) rotate(${rot} 540 1300) scale(1.22)`, homme({ corde: false, frappe: 0 }));
+  const t = tete ? g(`translate(${540 + 450 * 1.32} ${650 + 366 * 1.32 + teteY}) rotate(180) scale(1.32)`, p('M404 320V620H496V320Z', '#8a5330', 4.5), nu('M408 360Q450 420 492 360V384Q450 436 408 384Z', '#6c3d22'), teteHomme(tete)) : '';
+  return { fond: 'casse', css: 'translate(0px,-60px) scale(1.25)', avant: svg(g(`translate(540 900) scale(${zoom}) translate(-540 -900)`, ombre(x + 550, 1345, 380, 30), jambes, t, bras, `<rect x="-60" y="-60" width="1200" height="530" fill="#1d110a"/>`, LATTES, FRANGE,
+    p('M-10 470H70V1460H-10ZM1010 470H1090V1460H1010Z', '#4e2f18', 7), `<rect x="-60" y="1340" width="1200" height="640" fill="url(#noir)"/>`,
+    g(`translate(${-310 + trem + serre} ${1060 + saut}) scale(.7)`, sourisDebout(s1)), g(`translate(${440 - trem - serre} ${1095 + saut * .8}) scale(.84)`, complice(s2)), plus) + `<rect width="1080" height="1920" fill="url(#coin)"/>`,
     '<linearGradient id="noir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d110a" stop-opacity="0"/><stop offset=".35" stop-color="#1d110a" stop-opacity=".85"/></linearGradient><radialGradient id="coin" cx=".5" cy=".48" r=".72"><stop offset=".35" stop-color="#120a05" stop-opacity="0"/><stop offset="1" stop-color="#120a05" stop-opacity=".72"/></radialGradient>') };
 }
+// E1. Les chaussures passent, puis la tête arrive à l'envers
+export const T_TETE = 2.35;
+function sousLeLit(t) {
+  const i = im(t), k = i >> 2, marche = t < 1.1, vu = t > T_TETE, d = t - T_TETE, non = t > 1.45 && t < 2.0;
+  const trem = Math.sin(i * 2.1) * (vu ? 5 : 2);
+  return dessousLit({ x: marche ? -560 + t / 1.1 * 620 : 60, dy: marche ? Math.abs(Math.sin(t * 11)) * 22 : 0, rot: marche ? Math.sin(t * 11) * 2.5 : 0, trem, saut: vu ? -Math.abs(Math.sin(Math.min(1, d / .3) * Math.PI)) * 60 : 0,
+    tete: vu ? { bouche: H_OUV[(i >> 1) % 6], sourcils: -8, angle: Math.sin(t * 9) * 5 * Math.exp(-d * 1.5) } : null, teteY: vu ? -(1 - doux(d / .16)) * 720 + Math.sin(d * 26) * 40 * Math.exp(-d * 6) : 0,
+    s1: { humeur: vu || non ? 'peur' : 'malin', bouche: non || vu ? 'cri' : 'ferme', regard: vu ? 10 : marche ? -10 + t * 18 : 0, sourcil: 20, geste: 0, angle: trem * .6 },
+    s2: { bouche: non || vu ? 'rire' : 'sourire', yeux: true, angle: -trem * .6, sourcils: vu || non ? 34 : 0 } });
+}
+// E2. « Sortez ! - Non, tu vas nous tuer ! » et la sandale
+export const D_DISC = 11.4;
+function discussion(t) {
+  const i = im(t), k = i >> 2, m = H_OUV[(i >> 1) % 6], entre = (a, b) => t >= a && t < b;
+  const ordre = entre(0, 1.5), pourquoi = entre(3.6, 4.5), gentil = entre(6.5, 8.3), cache = t > 10.3;
+  const refus = entre(1.6, 3.5), tuer = entre(4.6, 6.4), question = entre(8.9, 10.2);
+  const bas = doux((t - 7.1) / .8), haut = doux((t - 10.35) / .14), sY = 20 + bas * 690 - haut * 690; // la sandale descend doucement, puis disparaît d'un coup
+  const voit = t > 8.3 && !cache, trem = Math.sin(i * 2.1) * (tuer ? 9 : 3);
+  const tete = { sourcils: pourquoi ? 10 : ordre || refus ? -9 : t < 6.5 ? -4 : 6, regard: cache ? (t < 10.7 ? -7 : 4) : voit ? 0 : 3, yeux: !(i % 54 > 50 || (gentil && i % 14 < 3)),
+    bouche: ordre ? m : pourquoi ? ['o', 'a', 'i'][k % 3] : gentil ? (t > 7.9 ? 'sourire' : ['sourire', 'i', 'a', 'sourire', 'o'][k % 5]) : t > 8.3 ? 'sourire' : 'ferme', angle: ordre ? Math.sin(i >> 1) * 3.5 : gentil ? Math.sin(t * 5) * 7 : pourquoi ? 9 : Math.sin(t * 2) * 1.5 };
+  const s1 = { humeur: voit || tuer || t < 1.5 || cache ? 'peur' : 'malin', bouche: refus ? ['cri', 'parle', 'o', 'cri', 'ferme'][k % 5] : tuer ? (k % 3 ? 'cri' : 'parle') : voit || cache ? 'grimace' : 'ferme', regard: voit ? 14 : refus ? 0 : 4, sourcil: 24, geste: refus || tuer ? (Math.sin(k * 1.7) + 1) / 2 : 0, angle: refus ? Math.sin(t * 15) * 8 : trem * .5, yeux: i % 48 < 45 };
+  const s2 = { bouche: question ? (k % 2 ? 'rire' : 'sourire') : tuer ? 'rire' : 'sourire', angle: question ? Math.sin(k * 1.3) * 4 : refus ? Math.sin(t * 15 + 1) * 5 : -trem * .5, sourcils: tuer ? 36 : question ? (k % 4 < 2 ? 30 : 8) : 12, yeux: i % 62 < 58 };
+  const sue = tuer || voit || cache ? goutte(190, 1180, (t * 1.3) % 1) + goutte(1000, 1290, (t * 1.3 + .5) % 1) : '';
+  return dessousLit({ tete, teteY: Math.sin(t * 2.4) * 8, bras: sY > 30 ? sandale(sY, Math.sin(t * 4) * 2.5) : '', s1, s2, trem, serre: doux((t - 4.5) / .25) * 26, plus: sue, zoom: 1.02 + Math.min(t, 11) * .006, saut: tuer ? -Math.abs(Math.sin((t - 4.6) * 9)) * 16 : 0 });
+}
 
-const PLANS = [[fauteuil, 2.4], [marmite, 2.1], [coupDePied, 1.12], [defonce, 4], [sousLeLit, 4.2]];
+const PLANS = [[fauteuil, 2.4], [marmite, 2.1], [coupDePied, 1.12], [defonce, 4], [sousLeLit, 3.5], [discussion, D_DISC]];
 const debut = PLANS.map((_, i) => PLANS.slice(0, i).reduce((s, q) => s + q[1], 0)), duree = PLANS.reduce((s, q) => s + q[1], 0);
 const image = (t) => { let i = PLANS.length - 1; while (debut[i] > t + 1e-6) i--; return PLANS[i][0](t - debut[i]); };
-const [, B, C, D, E] = debut;
+const [, B, C, D, E, F] = debut;
 const sons = [['plouf', B + .05], ['couic', B + .3], ['souffle', C + .7], ['fracas', C + T_PIED, .7], ['coup', D + .12], ['fracas', D + T_BOUM, 1.1],
   ...Array.from({ length: 16 }, (_, i) => ['trot', D + T_BOUM + .5 + i * .06]), ['couic', D + T_BOUM + .6], ['couic', D + T_BOUM + .95, .8], ...[1.4, 1.68, 1.96, 2.24].map((x) => ['pas', D + T_BOUM + x]),
-  ...[.15, .43, .72, 1.0].map((x) => ['pas', E + x]), ['couic', E + 1.45], ['ressort', E + T_TETE], ['couic', E + T_TETE + .15]];
-const seul = process.argv[2] === 'images';
-await tourner({ fonds: { flou: svg(salon({ flou: 7 })), ouvert: svg(salon({ porte: false, flou: 1.2 }), defs), casse: svg(salon({ porte: false, flou: 7 }), defs), cour: svg(cour(), defs) }, image, duree, sons, sortie: seul ? null : 'rendu/test-interieur.mp4',
-  photos: [[1.5, 'rendu/10-salon-souris.png'], [B + 1.2, 'rendu/11-marmite-complice.png'], [C + T_PIED + .04, 'rendu/12-coup-de-pied.png'], [D + T_BOUM + .17, 'rendu/13-porte-defoncee.png'], [D + T_BOUM + 2.4, 'rendu/14-il-entre.png'], [E + 3.6, 'rendu/15-sous-le-lit.png']] });
+  ...[.15, .43, .72, 1.0].map((x) => ['pas', E + x]), ['couic', E + 1.45], ['ressort', E + T_TETE], ['couic', E + T_TETE + .15], ['couic', F + 4.6], ['couic', F + 4.9, .8], ['couic', F + 8.35], ['souffle', F + 10.33, 1.6]];
+const seul = process.argv[2] === 'images', depuis = process.argv[2] === 'discussion' ? E : 0; // extrait : sous le lit seulement
+await tourner({ fonds: { flou: svg(salon({ flou: 7 })), ouvert: svg(salon({ porte: false, flou: 1.2 }), defs), casse: svg(salon({ porte: false, flou: 7 }), defs), cour: svg(cour(), defs) }, image: depuis ? (t) => image(t + depuis) : image, duree: duree - depuis, sons: sons.map(([n, t, v]) => [n, t - depuis, v]).filter((q) => q[1] >= 0), sortie: seul ? null : depuis ? 'rendu/test-sous-le-lit.mp4' : 'rendu/test-interieur.mp4',
+  photos: depuis ? [] : [[1.5, 'rendu/10-salon-souris.png'], [B + 1.2, 'rendu/11-marmite-complice.png'], [C + T_PIED + .04, 'rendu/12-coup-de-pied.png'], [D + T_BOUM + .17, 'rendu/13-porte-defoncee.png'], [D + T_BOUM + 2.4, 'rendu/14-il-entre.png'], [E + 3.2, 'rendu/15-sous-le-lit.png'], [F + 5.3, 'rendu/16-tu-vas-nous-tuer.png'], [F + 9.3, 'rendu/17-la-sandale.png']] });

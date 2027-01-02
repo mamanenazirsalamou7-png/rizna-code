@@ -61,7 +61,7 @@ export function teteHomme({ bouche = 'ferme', yeux = true, regard = 0, sourcils 
     nu('M384 262C385 290 389 304 396 315C410 340 434 354 450 354C466 354 490 340 504 315C511 304 515 290 516 262C511 285 506 300 494 314C482 331 466 341 450 341C434 341 418 331 406 314C394 300 389 285 384 262Z', CHEV, .85),
     nu('M421 312Q434 300 450 304Q466 300 479 312Q466 305 450 308Q434 305 421 312Z', CHEV, .8),
     nu('M441 337h18l-4 9h-10Z', CHEV, .8),
-    nu(front + 'L520 170L380 170Z', CHEV), p(front, 'none', 3.4),
+    nu(front + 'C512 196 490 177 450 176C410 177 388 196 380 226Z', CHEV), p(front, 'none', 3.4),
     nu('M404 281q10 -7 20 -3q-8 9 -20 3ZM446 216q8 -4 14 2q-7 4 -14 -2Z', LUM, .8),
     oeil(-1, yeux, regard), oeil(1, yeux, regard), sourcil(-1), sourcil(1),
     nu('M446 250Q449 272 446 286L455 287Q456 268 454 250Z', LUM, .6),
@@ -71,8 +71,21 @@ export function teteHomme({ bouche = 'ferme', yeux = true, regard = 0, sourcils 
 
 const doigt = (d, x, y, a) => tube(d, PEAU, 19, 3.4) + `<ellipse cx="${x}" cy="${y}" rx="5.5" ry="4.5" fill="#d9a583" stroke="${N}" stroke-width="1.8" transform="rotate(${a} ${x} ${y})"/>`;
 
+// Bras levé qui cogne vers la droite (épaule 575,440 -> coude -> poing)
+function brasFrappe(k) {
+  const fx = 730 + k * 112, fy = 400, ex = 668 + k * 20, ey = 556 - k * 30;
+  const a = Math.atan2(fy - ey, fx - ex), nx = -Math.sin(a), ny = Math.cos(a), b = Math.atan2(ey - 440, ex - 575), mx = -Math.sin(b), my = Math.cos(b);
+  const P = (x, y, u, v, q) => `${x + u * q} ${y + v * q}`;
+  const q = Math.max(-26, -36 / (1 + mx * nx + my * ny)), I = `${ex + (mx + nx) * q} ${ey + (my + ny) * q}`; // pli du coude
+  const m = `M540 404C590 394 626 408 ${P((575 + ex) / 2 + 14, (440 + ey) / 2 - 6, mx, my, -40)}C${I} ${I} ${I}L${P(fx, fy, nx, ny, 25)}C${P((ex + fx) / 2, (ey + fy) / 2, nx, ny, 46)} ${P(ex, ey, nx, ny, 50)} ${P(ex - 10, ey + 12, mx, my, 34)}C${P((575 + ex) / 2, (440 + ey) / 2, mx, my, 56)} 580 560 556 530Z`;
+  return p(m, PEAU, 5) + nu(`M${P(fx, fy, nx, ny, 22)}C${P((ex + fx) / 2, (ey + fy) / 2, nx, ny, 42)} ${P(ex, ey, nx, ny, 46)} ${P(ex - 10, ey + 12, mx, my, 31)}C${P((575 + ex) / 2, (440 + ey) / 2, mx, my, 50)} 590 556 562 528C610 530 ${P(ex, ey, mx, my, 14)} ${P(ex, ey, nx, ny, 26)}C${P((ex + fx) / 2, (ey + fy) / 2, nx, ny, 24)} ${P(fx, fy, nx, ny, 12)} ${P(fx, fy, nx, ny, 22)}Z`, OMBRE, .7)
+    + p(`M${ex - 26} ${ey - 30}q14 2 22 14`, 'none', 3.2)
+    + g(`translate(${fx} ${fy}) rotate(${-14 + k * 16})`, p('M-26 14C-34 -18 -32 -44 -14 -56C2 -66 34 -66 46 -56C56 -46 56 -6 46 6C34 18 -10 24 -26 14Z', PEAU, 4.8), nu('M-20 12C0 18 30 14 44 4C50 -4 52 -16 51 -26C40 -6 10 2 -24 -2Z', OMBRE, .6),
+      p('M18 -60C12 -52 14 -46 20 -42L51 -43M20 -42C14 -36 14 -30 20 -25L53 -26M20 -25C14 -18 16 -12 22 -8L51 -9', 'none', 3.2), p('M-16 -34C-2 -44 14 -38 28 -24C36 -14 24 -4 14 -10C4 -16 -2 -18 -10 -16', PEAU, 3.6));
+}
+
 export function homme(o = {}) {
-  const { corde = true, souffle = 0 } = o;
+  const { frappe = null, corde = frappe === null, souffle = 0 } = o; // frappe : 0 = poing reculé, 1 = contre la porte
   const jambes = 'M338 604L562 604C582 690 602 800 612 900C626 1050 648 1180 662 1292L538 1292C532 1180 512 1050 501 950C488 870 468 800 452 752C436 800 412 870 399 950C388 1050 368 1180 362 1292L238 1292C252 1180 274 1050 288 900C298 800 318 690 338 604Z';
   const chaussure = (s) => g(`translate(450 0) scale(${s} 1)`, p('M96 1284L206 1284C212 1310 250 1322 262 1342C268 1354 264 1362 258 1364L98 1364C90 1340 94 1310 96 1284Z', '#3b2a20', 5), p('M95 1350L264 1350L260 1368L97 1368Z', '#e9dcc5', 4), p('M196 1306l22 -10M210 1318l20 -12', 'none', 4, '#e9dcc5'));
   const brasG = 'M358 404C312 398 274 424 262 470C250 508 202 544 186 588C180 606 196 634 216 660C238 690 262 714 290 726L330 668C308 650 286 620 268 592C292 574 318 548 342 520Z';
@@ -87,11 +100,11 @@ export function homme(o = {}) {
     p('M350 404C390 396 404 384 406 366L406 316L494 316L494 366C496 384 510 396 550 404L540 450L360 450Z', PEAU, 4.5),
     nu('M408 322Q450 388 492 322L492 348Q450 396 408 350Z', OMBRE, .85),
     p('M420 372L436 398M480 372L464 398M398 404Q424 404 438 412M502 404Q476 404 462 412', 'none', 2.8),
-    p(brasG, PEAU, 5), p(brasD, PEAU, 5),
+    p(brasG, PEAU, 5), frappe !== null ? brasFrappe(frappe) : p(brasD, PEAU, 5) +
     nu('M632 472C646 520 666 584 667 640C669 694 657 744 653 783L634 783C640 730 646 690 640 640C634 580 622 520 612 470Z', OMBRE, .7),
     nu('M214 654C240 690 262 712 290 722L304 702C270 690 246 660 228 630C218 612 200 600 188 584C184 604 198 634 214 654Z', OMBRE, .7),
-    nu('M286 432Q306 416 330 418Q306 434 296 462Q282 452 286 432ZM584 420Q606 424 612 448Q596 438 580 440Z', LUM, .75),
-    p('M268 592C262 580 250 572 238 570M308 496C320 488 330 486 340 488M592 500C602 530 600 560 594 590M610 640Q620 650 634 648', 'none', 3.2),
+    nu('M286 432Q306 416 330 418Q306 434 296 462Q282 452 286 432Z' + (frappe === null ? 'M584 420Q606 424 612 448Q596 438 580 440Z' : ''), LUM, .75),
+    p('M268 592C262 580 250 572 238 570M308 496C320 488 330 486 340 488' + (frappe === null ? 'M592 500C602 530 600 560 594 590M610 640Q620 650 634 648' : ''), 'none', 3.2),
     // débardeur
     g(`translate(450 612) scale(${1 + souffle * .008} ${1 + souffle * .006}) translate(-450 -612)`,
       p('M352 402L396 392C402 444 498 444 504 392L548 402C544 450 552 492 568 526C566 560 558 590 564 616L336 616C342 590 334 560 332 526C348 492 356 450 352 402Z', DEB, 5),
@@ -105,7 +118,7 @@ export function homme(o = {}) {
     p('M334 676L346 678M334 700L348 704', 'none', 2.8),
     // main qui tient la corde
     corde ? tube('M668 778L690 738', CORDE, 17) : '',
-    p('M606 780C594 800 590 824 598 846C606 866 650 872 664 852C676 830 670 800 656 780Z', PEAU, 4.6), nu('M609 770h44v22h-44Z', PEAU),
+    frappe !== null ? '' : p('M606 780C594 800 590 824 598 846C606 866 650 872 664 852C676 830 670 800 656 780Z', PEAU, 4.6) + nu('M609 770h44v22h-44Z', PEAU) +
     p('M612 866C606 850 608 836 614 826M630 868C624 852 626 836 632 826M648 864C644 850 644 838 650 828M598 820C612 806 632 812 640 826C632 836 618 832 604 838', 'none', 3.4),
     teteHomme(o)].join('');
 }

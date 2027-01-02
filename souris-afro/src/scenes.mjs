@@ -1,25 +1,25 @@
-// L'intérieur : fauteuil, marmite, porte défoncée, sous le lit.  node src/interieur.mjs [images]
-import { tourner, svg, FPS } from './studio.mjs';
+// Tous les plans du film. t = temps dans le plan (s), v = bouches qui parlent, b = repères des répliques.
+import { svg, FPS } from './studio.mjs';
 import { homme, teteHomme } from './homme.mjs';
 import { complice } from './souris.mjs';
 import { sourisAssise, sourisDebout, sourisCourt, patte } from './souris-libre.mjs';
-import { cour, mur, porte, lanterne, defs, salon, porteFace, morceaux, poussiere } from './decor.mjs';
+import { mur, porte, lanterne, defs, porteFace, morceaux, poussiere } from './decor.mjs';
 import { p, nu, e, g } from './outils.mjs';
 const im = (t) => Math.round(t * FPS), borne = (x) => Math.max(0, Math.min(1, x)), doux = (x) => { x = borne(x); return x * x * (3 - 2 * x); };
 const ombre = (x, y, rx, ry, o = .45) => e(x, y, rx, ry, '#1c0f07', 0, `opacity="${o}"`);
-const H_OUV = ['a', 'i', 'a', 'o', 'i', 'a'], S_OUV = ['parle', 'o', 'grimace', 'parle', 'ferme', 'cri'];
+const avant = (t, [a, d]) => t < a, dans = (t, [a, d]) => t >= a && t < d;
 
 // A. La souris dans le fauteuil
-function fauteuil(t) {
-  const i = im(t), k = i >> 2, c = t < .2 ? t * 5 : t < .4 ? 1 : borne(1 - (t - .4) * 5);
-  const o = { viande: c, bouche: t < .4 ? 'cri' : t < 1.2 ? (k % 2 ? 'mache1' : 'mache2') : S_OUV[k % 5], yeux: i % 50 < 46, angle: Math.sin(k * 1.1) * 2, sourcil: t > 1.1 ? 28 : 0, regard: 6 };
-  const z = 1 + t * .02;
+export function fauteuil(t, v, b) {
+  const i = im(t), k = i >> 2, c = !b.croque ? 0 : t < .2 ? t * 5 : t < .4 ? 1 : borne(1 - (t - .4) * 5);
+  const o = { viande: c, bouche: v.souris || (b.bip && dans(t, b.bip) ? 'o' : b.croque && t < .4 ? 'cri' : avant(t, b.dit) && b.croque ? (k % 2 ? 'mache1' : 'mache2') : 'malin'), yeux: i % 50 < 46, angle: Math.sin(k * 1.1) * 2, sourcil: avant(t, b.dit) ? 0 : 28, regard: 6 };
+  const z = (b.croque ? 1 : 1.16) + t * .02;
   return { fond: 'flou', css: `translate(-150px,-120px) scale(${1.32 * z})`, avant: svg(g(`translate(540 960) scale(${z}) translate(-540 -960)`, ombre(540, 1730, 440, 50), g('translate(-185 330) scale(.84)', sourisAssise(o)))) };
 }
 // B. La complice dans la marmite, couvercle sur la tête
-function marmite(t) {
+export function marmite(t, v) {
   const i = im(t), k = i >> 2, s = doux(t / .22), y = 560 - s * 560 + (t > .22 ? Math.sin((t - .22) * 30) * 26 * Math.exp(-(t - .22) * 9) : 0);
-  const o = { bouche: t < .4 || k % 3 ? 'rire' : 'sourire', yeux: i % 46 < 42, angle: Math.sin(k * 1.2) * 3, sourcils: k % 4 < 2 ? 14 : 0 };
+  const o = { bouche: v.complice ? (v.complice === 'ferme' ? 'sourire' : 'rire') : 'sourire', yeux: i % 46 < 42, angle: Math.sin(k * 1.2) * 3, sourcils: k % 4 < 2 ? 14 : 0 };
   const couvercle = g(`translate(${500 - t * 3} ${792 - (t < .5 ? Math.sin(t * 2 * Math.PI) * 70 : 0)}) rotate(${-9 + Math.sin(k * 1.2) * 3})`, p('M-215 20C-200 -50 -110 -84 0 -84C110 -84 200 -50 215 20Z', '#3c3f45', 7), nu('M-170 -6C-140 -44 -80 -62 -20 -66C-80 -46 -120 -24 -140 4Z', '#6c717a'), p('M-226 14H226V40H-226Z', '#2b2d32', 6), p('M-34 -84C-34 -118 34 -118 34 -84', 'none', 15), e(0, -112, 18, 14, '#b0581c', 5));
   const main = (x, a, s2) => g(`translate(${x} ${1168 + y * .3}) scale(1.05)`, patte(0, 0, 180 + a, s2));
   const avantPot = p('M150 1200C90 1330 130 1640 320 1720L760 1720C950 1640 990 1330 930 1200Z', '#2b2d32', 8) + nu('M200 1270C170 1400 210 1580 320 1670C250 1520 240 1380 262 1270Z', '#5b6068') + nu('M900 1230C950 1380 900 1600 760 1706L640 1706C820 1600 860 1400 850 1230Z', '#1c1d21')
@@ -30,9 +30,9 @@ function marmite(t) {
 }
 // C. Dehors : il recule, lève le genou et BAM
 export const T_PIED = 1.0;
-function coupDePied(t) {
+export function coupDePied(t) {
   const i = im(t), k = t < T_PIED - .1 ? 0 : doux((t - T_PIED + .1) / .1), leve = doux((t - .45) / .2), choc = borne(1 - (t - T_PIED) / .2) * (t >= T_PIED), s = choc * (i % 2 ? 1 : -1);
-  const o = { frappe: 0, corde: false, pied: t > .45 ? k : null, bouche: t < .4 ? H_OUV[(i >> 1) % 6] : t < .9 ? 'i' : 'a', sourcils: -10, regard: 5, angle: t < .45 ? Math.sin(i) * 2 : -6 + k * 12 };
+  const o = { frappe: 0, corde: false, pied: t > .45 ? k : null, bouche: t < .9 ? 'i' : 'a', sourcils: -10, regard: 5, angle: t < .45 ? Math.sin(i) * 2 : -6 + k * 12 };
   const recul = doux((t - .1) / .3) * 70, S = 1.16, z = 1.04 + t * .03;
   const penche = -leve * 5 - k * 5;
   const corps = g(`translate(${-75 - recul + k * 62} 235) scale(${S}) rotate(${penche} 300 1290)`, homme(o));
@@ -41,14 +41,14 @@ function coupDePied(t) {
 }
 // D. Dedans : la porte tremble, éclate, il entre, les souris filent
 export const T_BOUM = .7;
-function defonce(t) {
+export function defonce(t, v) {
   const i = im(t), b = t - T_BOUM, boum = b >= 0;
   const c1 = Math.max(0, 1 - Math.abs(t - .12) / .1), choc = boum ? borne(1 - b / .5) : c1 * .5, s = choc * (i % 2 ? 1 : -1);
   let c = '';
   if (!boum) c = g(`translate(${s * 10} ${s * 4}) translate(540 860) scale(${1 + c1 * .03}) translate(-540 -860)`, porteFace(t > .12 ? .55 + t * .6 : 0));
   else {
     const m = doux((b - 1.35) / .9), ech = .68 + m * .5, pas = m > 0 && m < 1 ? Math.abs(Math.sin(b * 11)) * 16 : 0; // il avance vers nous
-    const ph = { corde: false, frappe: 0, bouche: b > .75 ? H_OUV[(i >> 1) % 6] : 'i', sourcils: -10, angle: b > .7 ? Math.sin((i >> 1) * 1.3) * 3 : 0, semelle: b < .34 ? 1.5 - b : 0, souffle: Math.sin(i * .5), yeux: true };
+    const ph = { corde: false, frappe: 0, bouche: v.homme || (b < 1.2 ? 'i' : 'ferme'), sourcils: b > 2.2 ? -2 : -10, regard: b > 1.5 ? Math.sin((b - 1.5) * 3.2) * 9 : 0, angle: b > 1.5 ? Math.sin((b - 1.5) * 3.2) * -5 : 0, semelle: b < .34 ? 1.5 - b : 0, souffle: Math.sin(i * .5), yeux: true };
     c = ombre(540, 1330 + m * 420, 230 + m * 130, 24) + g(`translate(${540 - 450 * ech} ${1335 + m * 420 - 1368 * ech - pas}) scale(${ech})`, homme(ph)) + poussiere(b, 540, 1000, 1.15);
     if (b < 1.1) c += morceaux(b);
     // les souris traversent le premier plan à toute vitesse
@@ -67,47 +67,56 @@ const sandale = (y, a) => g(`translate(838 ${y}) rotate(${a} 0 -500)`, // avant-
   p('M-46 30C-66 110 -74 190 -58 260C-46 306 46 306 58 260C74 190 62 110 46 30Z', '#1f6fb0', 6), p('M-34 50C-50 120 -56 190 -44 246C-34 280 34 280 44 246C56 190 48 120 34 50Z', '#57a7e0', 4), p('M0 226C-10 180 -40 150 -52 130M0 226C10 180 40 150 52 130', 'none', 17), p('M0 226C-10 180 -40 150 -52 130M0 226C10 180 40 150 52 130', 'none', 9, '#f2c14e'),
   p('M-46 -14C-62 10 -62 54 -42 74C-20 90 26 90 46 74C64 52 60 8 44 -14Z', '#8a5330', 5), p('M-20 82C-26 62 -24 46 -18 34M4 86C0 66 2 48 6 36M28 82C26 64 28 48 32 36', 'none', 3.6));
 const goutte = (x, y, q) => q > 0 && q < 1 ? p(`M${x} ${y + q * 90}q-16 26 0 36q16 -10 0 -36Z`, '#9fd8f5', 4) : '';
-function dessousLit({ x = 60, dy = 0, rot = 0, tete = null, teteY = 0, bras = '', s1, s2, trem = 0, saut = 0, serre = 0, plus = '', zoom = 1 }) {
+function dessousLit({ x = 60, dy = 0, rot = 0, tete = null, teteY = 0, bras = '', s1, s2, trem = 0, saut = 0, serre = 0, plus = '', cam = [540, 960, 1] }) {
   const jambes = g(`translate(${x} ${-330 - dy}) rotate(${rot} 540 1300) scale(1.22)`, homme({ corde: false, frappe: 0 }));
   const t = tete ? g(`translate(${540 + 450 * 1.32} ${650 + 366 * 1.32 + teteY}) rotate(180) scale(1.32)`, p('M404 320V620H496V320Z', '#8a5330', 4.5), nu('M408 360Q450 420 492 360V384Q450 436 408 384Z', '#6c3d22'), teteHomme(tete)) : '';
-  return { fond: 'casse', css: 'translate(0px,-60px) scale(1.25)', avant: svg(g(`translate(540 900) scale(${zoom}) translate(-540 -900)`, ombre(x + 550, 1345, 380, 30), jambes, t, bras, `<rect x="-60" y="-60" width="1200" height="530" fill="#1d110a"/>`, LATTES, FRANGE,
+  const [cx, cy, z] = cam;
+  return { fond: 'casse', css: `translate(${(540 - cx) * z}px,${(900 - cy) * z}px) scale(${1.25 * z})`, avant: svg(g(`translate(540 960) scale(${z}) translate(${-cx} ${-cy})`, ombre(x + 550, 1345, 380, 30), jambes, t, bras, `<rect x="-60" y="-60" width="1200" height="530" fill="#1d110a"/>`, LATTES, FRANGE,
     p('M-10 470H70V1460H-10ZM1010 470H1090V1460H1010Z', '#4e2f18', 7), `<rect x="-60" y="1340" width="1200" height="640" fill="url(#noir)"/>`,
     g(`translate(${-310 + trem + serre} ${1060 + saut}) scale(.7)`, sourisDebout(s1)), g(`translate(${440 - trem - serre} ${1095 + saut * .8}) scale(.84)`, complice(s2)), plus) + `<rect width="1080" height="1920" fill="url(#coin)"/>`,
     '<linearGradient id="noir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d110a" stop-opacity="0"/><stop offset=".35" stop-color="#1d110a" stop-opacity=".85"/></linearGradient><radialGradient id="coin" cx=".5" cy=".48" r=".72"><stop offset=".35" stop-color="#120a05" stop-opacity="0"/><stop offset="1" stop-color="#120a05" stop-opacity=".72"/></radialGradient>') };
 }
-// E1. Les chaussures passent, puis la tête arrive à l'envers
-export const T_TETE = 2.35;
-function sousLeLit(t) {
-  const i = im(t), k = i >> 2, marche = t < 1.1, vu = t > T_TETE, d = t - T_TETE, non = t > 1.45 && t < 2.0;
-  const trem = Math.sin(i * 2.1) * (vu ? 5 : 2);
-  return dessousLit({ x: marche ? -560 + t / 1.1 * 620 : 60, dy: marche ? Math.abs(Math.sin(t * 11)) * 22 : 0, rot: marche ? Math.sin(t * 11) * 2.5 : 0, trem, saut: vu ? -Math.abs(Math.sin(Math.min(1, d / .3) * Math.PI)) * 60 : 0,
-    tete: vu ? { bouche: H_OUV[(i >> 1) % 6], sourcils: -8, angle: Math.sin(t * 9) * 5 * Math.exp(-d * 1.5) } : null, teteY: vu ? -(1 - doux(d / .16)) * 720 + Math.sin(d * 26) * 40 * Math.exp(-d * 6) : 0,
-    s1: { humeur: vu || non ? 'peur' : 'malin', bouche: non || vu ? 'cri' : 'ferme', regard: vu ? 10 : marche ? -10 + t * 18 : 0, sourcil: 20, geste: 0, angle: trem * .6 },
-    s2: { bouche: non || vu ? 'rire' : 'sourire', yeux: true, angle: -trem * .6, sourcils: vu || non ? 34 : 0 } });
+// Qui parle est à l'image : [centre x, centre y, zoom], avec une lente avancée dans chaque plan
+function cadre(t, b, d1) {
+  const large = (t0) => [540, 940, 1.03 + (t - t0) * .012], lui = (t0, z = 1.5) => [540, 850, z + (t - t0) * .05], elle = (x) => (t0) => [x, 1275, 1.5 + (t - t0) * .03], elles = (t0) => [540, 1105, 1.19 + (t - t0) * .03];
+  const coupes = [[0, large], [b.ordre[0] + .45, lui], [b.refus[0] - .08, elle(385)], [b.pourquoi[0] - .08, lui], [b.tuer[0] - .08, elles], [b.gentil[0] - .1, large], [b.sandale[0] - .1, elle(715)], [d1 - .1, large], [b.morceau[0] - .1, elle(400)], [b.morceau[1] + .2, (q) => lui(q, 1.75)], [b.viande[0], large]];
+  let c = coupes[0]; for (const q of coupes) if (t >= q[0]) c = q;
+  return c[1](c[0]);
 }
-// E2. « Sortez ! - Non, tu vas nous tuer ! » et la sandale
-export const D_DISC = 11.4;
-function discussion(t) {
-  const i = im(t), k = i >> 2, m = H_OUV[(i >> 1) % 6], entre = (a, b) => t >= a && t < b;
-  const ordre = entre(0, 1.5), pourquoi = entre(3.6, 4.5), gentil = entre(6.5, 8.3), cache = t > 10.3;
-  const refus = entre(1.6, 3.5), tuer = entre(4.6, 6.4), question = entre(8.9, 10.2);
-  const bas = doux((t - 7.1) / .8), haut = doux((t - 10.35) / .14), sY = 20 + bas * 690 - haut * 690; // la sandale descend doucement, puis disparaît d'un coup
-  const voit = t > 8.3 && !cache, trem = Math.sin(i * 2.1) * (tuer ? 9 : 3);
-  const tete = { sourcils: pourquoi ? 10 : ordre || refus ? -9 : t < 6.5 ? -4 : 6, regard: cache ? (t < 10.7 ? -7 : 4) : voit ? 0 : 3, yeux: !(i % 54 > 50 || (gentil && i % 14 < 3)),
-    bouche: ordre ? m : pourquoi ? ['o', 'a', 'i'][k % 3] : gentil ? (t > 7.9 ? 'sourire' : ['sourire', 'i', 'a', 'sourire', 'o'][k % 5]) : t > 8.3 ? 'sourire' : 'ferme', angle: ordre ? Math.sin(i >> 1) * 3.5 : gentil ? Math.sin(t * 5) * 7 : pourquoi ? 9 : Math.sin(t * 2) * 1.5 };
-  const s1 = { humeur: voit || tuer || t < 1.5 || cache ? 'peur' : 'malin', bouche: refus ? ['cri', 'parle', 'o', 'cri', 'ferme'][k % 5] : tuer ? (k % 3 ? 'cri' : 'parle') : voit || cache ? 'grimace' : 'ferme', regard: voit ? 14 : refus ? 0 : 4, sourcil: 24, geste: refus || tuer ? (Math.sin(k * 1.7) + 1) / 2 : 0, angle: refus ? Math.sin(t * 15) * 8 : trem * .5, yeux: i % 48 < 45 };
-  const s2 = { bouche: question ? (k % 2 ? 'rire' : 'sourire') : tuer ? 'rire' : 'sourire', angle: question ? Math.sin(k * 1.3) * 4 : refus ? Math.sin(t * 15 + 1) * 5 : -trem * .5, sourcils: tuer ? 36 : question ? (k % 4 < 2 ? 30 : 8) : 12, yeux: i % 62 < 58 };
-  const sue = tuer || voit || cache ? goutte(190, 1180, (t * 1.3) % 1) + goutte(1000, 1290, (t * 1.3 + .5) % 1) : '';
-  return dessousLit({ tete, teteY: Math.sin(t * 2.4) * 8, bras: sY > 30 ? sandale(sY, Math.sin(t * 4) * 2.5) : '', s1, s2, trem, serre: doux((t - 4.5) / .25) * 26, plus: sue, zoom: 1.02 + Math.min(t, 11) * .006, saut: tuer ? -Math.abs(Math.sin((t - 4.6) * 9)) * 16 : 0 });
+// b : non, tete, ordre, refus, pourquoi, tuer, gentil, sandale, morceau, viande (secondes dans le plan)
+export function sousLeLit(t, v, b) {
+  const i = im(t), k = i >> 2, marche = t < 1.1, d = t - b.tete, vu = d >= 0, fin = b.viande[1];
+  const tuer = dans(t, b.tuer), refus = dans(t, b.refus), non = dans(t, b.non), gentil = dans(t, b.gentil), question = dans(t, b.sandale), offre = t >= b.morceau[0];
+  const d0 = b.gentil[0] + (b.gentil[1] - b.gentil[0]) * .35, d1 = b.sandale[1] + .25, d2 = b.viande[0] + .1; // sandale : descend, se cache, revient
+  const sY = 20 + 690 * (doux((t - d0) / .8) - doux((t - d1) / .14) + doux((t - d2) / .16)), leve = t > fin - .12 ? doux((t - fin + .12) / .12) : 0;
+  const voit = (t > b.gentil[1] && t < d1) || t > d2, peur = non || tuer || voit || (vu && t < b.refus[0]);
+  const trem = Math.sin(i * 2.1) * (tuer || t > d2 ? 9 : vu ? 3 : 2), secoue = refus ? Math.sin((t - b.refus[0]) * 15) * 8 : 0;
+  const humeurH = dans(t, b.pourquoi) ? 10 : gentil || (t > b.gentil[1] && t < b.viande[0]) ? 6 : t >= b.viande[0] ? -11 : -8;
+  const doucereux = t > b.gentil[0] && t < b.morceau[1] + .3;
+  const tete = vu ? { sourcils: humeurH, bouche: v.homme && v.homme !== 'ferme' ? v.homme : doucereux && !gentil ? 'sourire' : v.homme || 'ferme', yeux: !(i % 54 > 50 && !dans(t, b.viande)),
+    regard: t > d1 && t < d1 + .35 ? -7 : offre && t < b.viande[0] ? 6 : 2, angle: d < .9 ? Math.sin(t * 9) * 5 * Math.exp(-d * 1.5) : gentil ? Math.sin(t * 5) * 7 : dans(t, b.pourquoi) ? 9 : t >= b.viande[0] ? Math.sin(i) * 3 : Math.sin(t * 2) * 1.5 } : null;
+  const s1 = { humeur: peur ? 'peur' : 'malin', bouche: v.souris || (t > d2 + .15 ? 'cri' : voit || tuer ? 'grimace' : 'ferme'), regard: voit ? 14 : marche ? -10 + t * 18 : offre ? 8 : 4, sourcil: 24, angle: refus ? secoue : trem * .5, yeux: i % 48 < 45,
+    geste: refus || tuer ? (Math.sin(k * 1.7) + 1) / 2 : offre ? doux((t - b.morceau[0]) / .25) : 0 };
+  const s2 = { bouche: v.complice || v.souris && (tuer || non) ? ((v.complice || v.souris) === 'ferme' ? 'sourire' : 'rire') : t > d2 + .15 ? 'rire' : 'sourire', angle: question ? Math.sin(k * 1.3) * 4 : refus ? secoue * .6 : -trem * .5, sourcils: peur ? 36 : question ? (k % 4 < 2 ? 30 : 8) : 8, yeux: i % 62 < 58 };
+  const saute = vu && d < .3 ? -Math.sin(d / .3 * Math.PI) * 60 : tuer ? -Math.abs(Math.sin((t - b.tuer[0]) * 9)) * 16 : 0;
+  const pas = marche ? Math.abs(Math.sin(t * 11)) : 0;
+  return dessousLit({ x: marche ? -560 + t / 1.1 * 620 : 60, dy: pas * 22, rot: marche ? Math.sin(t * 11) * 2.5 : 0, tete, teteY: vu ? -(1 - doux(d / .16)) * 720 + Math.sin(d * 26) * 40 * Math.exp(-d * 6) + Math.sin(d * 2.4) * 8 : 0,
+    bras: sY > 30 ? sandale(sY - leve * 120, Math.sin(t * 4) * 2.5 + leve * 26) : '', s1, s2, trem, saut: saute, serre: doux((t - b.tuer[0]) / .25) * 26 * (1 - doux((t - b.morceau[0]) / .3)),
+    plus: peur && vu ? goutte(190, 1180, (t * 1.3) % 1) + goutte(1000, 1290, (t * 1.3 + .5) % 1) : '', cam: cadre(t, b, d1) });
 }
 
-const PLANS = [[fauteuil, 2.4], [marmite, 2.1], [coupDePied, 1.12], [defonce, 4], [sousLeLit, 3.5], [discussion, D_DISC]];
-const debut = PLANS.map((_, i) => PLANS.slice(0, i).reduce((s, q) => s + q[1], 0)), duree = PLANS.reduce((s, q) => s + q[1], 0);
-const image = (t) => { let i = PLANS.length - 1; while (debut[i] > t + 1e-6) i--; return PLANS[i][0](t - debut[i]); };
-const [, B, C, D, E, F] = debut;
-const sons = [['plouf', B + .05], ['couic', B + .3], ['souffle', C + .7], ['fracas', C + T_PIED, .7], ['coup', D + .12], ['fracas', D + T_BOUM, 1.1],
-  ...Array.from({ length: 16 }, (_, i) => ['trot', D + T_BOUM + .5 + i * .06]), ['couic', D + T_BOUM + .6], ['couic', D + T_BOUM + .95, .8], ...[1.4, 1.68, 1.96, 2.24].map((x) => ['pas', D + T_BOUM + x]),
-  ...[.15, .43, .72, 1.0].map((x) => ['pas', E + x]), ['couic', E + 1.45], ['ressort', E + T_TETE], ['couic', E + T_TETE + .15], ['couic', F + 4.6], ['couic', F + 4.9, .8], ['couic', F + 8.35], ['souffle', F + 10.33, 1.6]];
-const seul = process.argv[2] === 'images', depuis = process.argv[2] === 'discussion' ? E : 0; // extrait : sous le lit seulement
-await tourner({ fonds: { flou: svg(salon({ flou: 7 })), ouvert: svg(salon({ porte: false, flou: 1.2 }), defs), casse: svg(salon({ porte: false, flou: 7 }), defs), cour: svg(cour(), defs) }, image: depuis ? (t) => image(t + depuis) : image, duree: duree - depuis, sons: sons.map(([n, t, v]) => [n, t - depuis, v]).filter((q) => q[1] >= 0), sortie: seul ? null : depuis ? 'rendu/test-sous-le-lit.mp4' : 'rendu/test-interieur.mp4',
-  photos: depuis ? [] : [[1.5, 'rendu/10-salon-souris.png'], [B + 1.2, 'rendu/11-marmite-complice.png'], [C + T_PIED + .04, 'rendu/12-coup-de-pied.png'], [D + T_BOUM + .17, 'rendu/13-porte-defoncee.png'], [D + T_BOUM + 2.4, 'rendu/14-il-entre.png'], [E + 3.2, 'rendu/15-sous-le-lit.png'], [F + 5.3, 'rendu/16-tu-vas-nous-tuer.png'], [F + 9.3, 'rendu/17-la-sandale.png']] });
+// Dehors, il frappe. b.coups : instants des coups ; b.pres : plan rapproché ; b.ecoute
+export function dehors(t, v, b) {
+  const i = im(t); let k = 0, choc = 0;
+  for (const c of b.coups || []) { const d = t - c; if (d >= -.1 && d < 0) k = Math.max(k, 1 + d / .1); else if (d >= 0 && d < .13) { k = Math.max(k, Math.min(1, 1 - (d - .05) / .08)); choc = Math.max(choc, 1 - d / .13); } }
+  const o = { frappe: k, souffle: Math.sin(i * .4), yeux: !(i % 60 > 56), regard: b.ecoute ? 8 : 4, bouche: v.homme || 'ferme', sourcils: b.ecoute ? (t > b.dit[0] ? 11 : 4) : v.homme ? -9 : -4, angle: b.ecoute ? 7 + Math.sin(t * 3) * 2 : v.homme ? Math.sin((i >> 1) * 1.3) * 2.6 : choc * 2 };
+  const sec = choc * (i % 2 ? 1 : -1);
+  const pres = b.pres, z = pres ? 1.45 + t * .03 : 1 + t * .02; // léger zoom avant
+  const cx = pres ? 640 : 600, cy = pres ? 640 : 900, px = pres ? 592 : 570, py = pres ? 830 : 920;
+  const S = 1.16, X = -105, Y = 235, ix = X + 890 * S, iy = Y + 372 * S; // point d'impact
+  const eclat = choc > .25 ? g(`translate(${ix} ${iy}) scale(${1.5 - choc * .5})`, ...[-150, -110, -70, -30, 10, 50, 100, 150].map((a) => { const c = Math.cos(a / 57.3), s = Math.sin(a / 57.3); return p(`M${c * 46} ${s * 46}L${c * 88} ${s * 88}`, 'none', 13) + p(`M${c * 46} ${s * 46}L${c * 88} ${s * 88}`, 'none', 7, '#fff3c4'); })) : '';
+  const cam = `translate(${px + sec * 5} ${py + sec * 7}) scale(${z}) translate(${-cx} ${-cy})`;
+  return { fond: 'cour', css: `translate(${(px - cx) * .5}px,${(py - cy) * .5}px) scale(${1.05 + (z - 1) * .6})`,
+    avant: svg(g(cam, mur(), g(`translate(${choc * 7} ${sec * 3})`, porte()), g(`rotate(${sec * 7} 905 96)`, lanterne), e(430, 1815, 330, 26, '#2a170c', 0, 'opacity=".45"'), g(`translate(${X} ${Y}) scale(${S})`, homme(o)), eclat), defs) };
+}
+

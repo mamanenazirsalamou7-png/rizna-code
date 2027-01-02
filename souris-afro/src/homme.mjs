@@ -71,6 +71,16 @@ export function teteHomme({ bouche = 'ferme', yeux = true, regard = 0, sourcils 
 
 const doigt = (d, x, y, a) => tube(d, PEAU, 19, 3.4) + `<ellipse cx="${x}" cy="${y}" rx="5.5" ry="4.5" fill="#d9a583" stroke="${N}" stroke-width="1.8" transform="rotate(${a} ${x} ${y})"/>`;
 
+// Jambe droite qui donne un coup de pied vers la droite (0 = genou replié, 1 = pied dans la porte)
+function jambeCoup(k) {
+  const hx = 496, hy = 672, gx = 640 + k * 30, gy = 800 - k * 105, fx = 600 + k * 232, fy = 1010 - k * 330;
+  const cote = (q1, q2, q3) => { const a = Math.atan2(gy - hy, gx - hx), b = Math.atan2(fy - gy, fx - gx), c = (a + b) / 2; return [[hx, hy, a, q1], [gx, gy, c, q2], [fx, fy, b, q3]].map(([x, y, t, q]) => `${x - Math.sin(t) * q} ${y + Math.cos(t) * q}`); };
+  const A = cote(-64, -58, -52), B = cote(64, 54, 52), ang = Math.atan2(fy - gy, fx - gx) * 57.3 - 90;
+  const gauche = 'M338 604L562 604C566 622 566 636 560 650L470 742L452 752C436 800 412 870 399 950C388 1050 368 1180 362 1292L238 1292C252 1180 274 1050 288 900C298 800 318 690 338 604Z';
+  return g(`translate(${fx} ${fy}) rotate(${ang})`, p('M-54 -12L54 -12C60 14 98 26 110 46C116 58 112 66 106 68L-52 68C-60 44 -56 14 -54 -12Z', '#3b2a20', 5), p('M-55 54L112 54L108 72L-53 72Z', '#e9dcc5', 4))
+    + p(`M${A[0]}L${A[1]}L${A[2]}L${B[2]}L${B[1]}L${B[0]}Z`, PANT, 5) + p(gauche, PANT, 5) + nu('M440 612H558C566 650 566 690 556 722C520 736 480 742 458 744Z', PANT);
+}
+
 // Bras levé qui cogne vers la droite (épaule 575,440 -> coude -> poing)
 function brasFrappe(k) {
   const fx = 730 + k * 112, fy = 400, ex = 668 + k * 20, ey = 556 - k * 30;
@@ -85,18 +95,17 @@ function brasFrappe(k) {
 }
 
 export function homme(o = {}) {
-  const { frappe = null, corde = frappe === null, souffle = 0 } = o; // frappe : 0 = poing reculé, 1 = contre la porte
+  const { frappe = null, corde = frappe === null, souffle = 0, pied = null, semelle = 0 } = o; // frappe : 0 = poing reculé, 1 = contre la porte
   const jambes = 'M338 604L562 604C582 690 602 800 612 900C626 1050 648 1180 662 1292L538 1292C532 1180 512 1050 501 950C488 870 468 800 452 752C436 800 412 870 399 950C388 1050 368 1180 362 1292L238 1292C252 1180 274 1050 288 900C298 800 318 690 338 604Z';
   const chaussure = (s) => g(`translate(450 0) scale(${s} 1)`, p('M96 1284L206 1284C212 1310 250 1322 262 1342C268 1354 264 1362 258 1364L98 1364C90 1340 94 1310 96 1284Z', '#3b2a20', 5), p('M95 1350L264 1350L260 1368L97 1368Z', '#e9dcc5', 4), p('M196 1306l22 -10M210 1318l20 -12', 'none', 4, '#e9dcc5'));
   const brasG = 'M358 404C312 398 274 424 262 470C250 508 202 544 186 588C180 606 196 634 216 660C238 690 262 714 290 726L330 668C308 650 286 620 268 592C292 574 318 548 342 520Z';
   const brasD = 'M542 404C588 398 624 424 634 470C648 520 668 584 670 640C672 694 660 744 656 786L606 786C604 736 604 696 596 652C586 604 570 560 556 520Z';
   return [
     corde ? tube('M640 800C690 720 700 740 672 860C650 960 610 1060 640 1130C660 1170 690 1120 680 1040C672 960 650 880 636 840', CORDE, 13) + tube('M630 840C590 940 580 1080 620 1180C650 1250 720 1270 760 1330', CORDE, 13) + tube('M634 830C620 920 612 1000 630 1060C650 1100 668 1030 650 850', CORDE, 13) : '',
-    chaussure(-1), chaussure(1),
-    p(jambes, PANT, 5),
+    chaussure(-1), pied !== null ? jambeCoup(pied) : chaussure(1) + p(jambes, PANT, 5) +
     nu('M548 640C574 760 590 900 604 1040C618 1140 636 1220 644 1288L600 1288C596 1160 578 1000 562 900C550 800 546 720 548 640Z', PANT2, .8),
     nu('M330 660C312 780 300 900 290 1020C282 1110 268 1200 262 1284C284 1180 296 1090 304 1000C314 890 322 770 330 660Z', PANT2, .8),
-    p('M452 752C450 730 452 716 452 700M452 752C434 734 424 722 412 716M452 752C468 732 480 722 494 718M300 1000q30 16 60 10M600 1000q-30 16 -56 10M470 628C476 670 474 700 456 716', 'none', 3.4),
+    p((pied === null ? 'M452 752C450 730 452 716 452 700M452 752C434 734 424 722 412 716M452 752C468 732 480 722 494 718' : 'M452 752C470 730 490 716 512 706') + 'M300 1000q30 16 60 10' + (pied === null ? 'M600 1000q-30 16 -56 10' : '') + 'M470 628C476 670 474 700 456 716', 'none', 3.4),
     p('M350 404C390 396 404 384 406 366L406 316L494 316L494 366C496 384 510 396 550 404L540 450L360 450Z', PEAU, 4.5),
     nu('M408 322Q450 388 492 322L492 348Q450 396 408 350Z', OMBRE, .85),
     p('M420 372L436 398M480 372L464 398M398 404Q424 404 438 412M502 404Q476 404 462 412', 'none', 2.8),
@@ -120,5 +129,7 @@ export function homme(o = {}) {
     corde ? tube('M668 778L690 738', CORDE, 17) : '',
     frappe !== null ? '' : p('M606 780C594 800 590 824 598 846C606 866 650 872 664 852C676 830 670 800 656 780Z', PEAU, 4.6) + nu('M609 770h44v22h-44Z', PEAU) +
     p('M612 866C606 850 608 836 614 826M630 868C624 852 626 836 632 826M648 864C644 850 644 838 650 828M598 820C612 806 632 812 640 826C632 836 618 832 604 838', 'none', 3.4),
-    teteHomme(o)].join('');
+    teteHomme(o),
+    // pied vu de dessous : il traverse la porte vers nous
+    semelle ? g(`translate(470 800) scale(${semelle}) rotate(8)`, p('M-70 -130C-90 -60 -84 60 -72 150C-60 210 60 210 72 150C84 60 90 -60 70 -130Z', PANT, 6), p('M-58 130C-76 70 -50 20 -56 -40C-74 -130 -40 -186 4 -186C52 -186 78 -130 62 -40C56 20 74 70 56 130C40 168 -40 168 -58 130Z', '#e9dcc5', 7), p('M-44 -120H48M-50 -92H54M-50 -64H52M-44 100H44M-42 72H44M-38 128H38', 'none', 6, '#a8946f')) : ''].join('');
 }

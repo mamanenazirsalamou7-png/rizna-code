@@ -14,7 +14,7 @@ const os = (x, y, a) => g(`translate(${x} ${y}) rotate(${a})`, p('M-44 -9L44 -9C
 const poing = (x, y, a, s = 1) => g(`translate(${x} ${y}) rotate(${a}) scale(${s} 1)`,
   p('M-34 10C-50 -20 -52 -66 -34 -84C-10 -100 34 -98 46 -78C60 -50 52 -10 34 10Z', ROUGE, 7),
   p('M-40 -62Q-8 -70 14 -62M-44 -42Q-10 -48 14 -42M-42 -22Q-12 -26 12 -22', 'none', 5), p('M34 -6C20 -24 4 -40 10 -60C18 -74 34 -66 38 -48', ROUGE, 6));
-const patte = (x, y, a, s = 1) => g(`translate(${x} ${y}) rotate(${a}) scale(${s} 1)`,
+export const patte = (x, y, a, s = 1) => g(`translate(${x} ${y}) rotate(${a}) scale(${s} 1)`,
   p('M-30 8C-38 -14 -40 -34 -52 -62C-58 -84 -40 -88 -30 -66C-30 -92 -28 -112 -14 -112C0 -112 -2 -88 2 -72C8 -94 16 -108 28 -102C40 -96 28 -74 26 -58C40 -72 54 -76 58 -64C62 -48 40 -30 32 8Z', ROUGE, 7),
   p('M-22 -50l-6 -16M2 -52l0 -20M20 -46l6 -12', 'none', 4.5));
 const plante = (x, y, a, s = 1) => g(`translate(${x} ${y}) rotate(${a}) scale(${s} 1)`, // plante du pied face à nous
@@ -41,7 +41,7 @@ export function sourisAssise({ viande = 0, ...o } = {}) { // viande : 0 = basse,
   return [fauteuil, p('M700 1180C560 1230 500 1150 440 1230C400 1290 440 1360 380 1400C350 1420 330 1400 340 1390C400 1340 350 1270 400 1200C470 1110 580 1180 690 1130Z', ROUGE, 7),
     p('M750 590C670 650 650 780 634 920C616 1080 690 1190 864 1194C1038 1190 1112 1080 1094 920C1078 780 1058 650 978 590Z', POIL, 7), nu('M1000 620C1056 720 1076 820 1090 930C1104 1070 1046 1160 930 1186C1010 1100 1030 1000 1020 880C1014 770 1000 690 1000 620Z', POIL2),
     accoudoir(-1), accoudoir(1), rustine,
-    bras('M760 1120C720 1180 740 1240 776 1330', 104, 8, -14), bras('M968 1120C1008 1180 980 1240 930 1330', 104, -8, -14), table, plante(930, 1380, 12), plante(800, 1380, -10, -1),
+    bras('M760 1120C720 1180 740 1240 776 1330', 104, 22, -30), bras('M968 1120C1008 1180 980 1240 930 1330', 104, -22, -30), table, plante(930, 1380, 12), plante(800, 1380, -10, -1),
     bras('M700 690C580 740 540 830 532 880', 82, 16, 4), patte(530, 872, 184),
     serviette(), teteSouris({ humeur: 'malin', ...o }),
     bras(`M1030 690C1120 760 ${1200 - viande * 40} 860 ${mx + 10} ${my + 60}`, 82, -16, 4), cuisse(mx - 20, my - 50, 196 - viande * 50, .95), poing(mx, my + 40, -12 - viande * 24)].join('');
@@ -58,7 +58,7 @@ export function sourisDebout({ queue = 0, geste = 0, ...o } = {}) { // geste : b
 }
 
 // Course de profil vers la droite. phase en tours de foulée.
-export function sourisCourt({ phase = 0, bouche = 'cri', yeux = true } = {}) {
+export function sourisCourt({ phase = 0, bouche = 'cri', yeux = true, foulard = true } = {}) {
   const T = Math.PI * 2, saut = -Math.abs(Math.sin(phase * T)) * 46;
   const jambe = (ph, ombre) => {
     const a = Math.sin(ph * T) * 1.05, k = Math.max(0, Math.cos(ph * T)) * 1.3 + .25; // cuisse, genou plié au retour
@@ -69,7 +69,7 @@ export function sourisCourt({ phase = 0, bouche = 'cri', yeux = true } = {}) {
   };
   const brasC = (ph, ombre) => {
     const a = Math.sin(ph * T) * 1.1, x = 880, y = 800, kx = x + Math.sin(a) * 120, ky = y + Math.cos(a) * 120, b = a + 1.5, fx = kx + Math.sin(b) * 120, fy = ky + Math.cos(b) * 120;
-    return (ombre ? '' : cuisse(fx + 10, fy - 50, 200, .8)) + tube(`M${x} ${y}L${kx} ${ky}L${fx} ${fy}`, ombre ? POIL2 : POIL, 66, 7) + (ombre ? '' : e(x - 5, y + 2, 35, 35, POIL)) + poing(fx, fy + 30, 20);
+    return (ombre || !foulard ? '' : cuisse(fx + 10, fy - 50, 200, .8)) + tube(`M${x} ${y}L${kx} ${ky}L${fx} ${fy}`, ombre ? POIL2 : POIL, 66, 7) + (ombre ? '' : e(x - 5, y + 2, 35, 35, POIL)) + poing(fx, fy + 30, 20);
   };
   const v = Math.sin(phase * T * 2) * 24;
   const tete = g(`translate(960 640) rotate(${v * .15}) translate(-960 -640)`,
@@ -85,5 +85,5 @@ export function sourisCourt({ phase = 0, bouche = 'cri', yeux = true } = {}) {
     p(`M600 1040C500 ${1040 + v} 440 ${960 + v} 340 ${980 - v}C270 ${990 - v} 240 ${1040 - v} 180 ${1020 + v}C160 ${1010 + v} 170 ${985 + v} 192 ${990 + v}C240 ${1000 - v} 270 ${940 - v} 340 ${930 - v}C440 ${920 + v} 520 ${980 + v} 610 980Z`, ROUGE, 7),
     p('M820 660C680 760 560 900 560 1040C560 1160 660 1220 780 1190C900 1160 1000 1000 1020 800C1024 730 980 660 820 660Z', POIL, 7), nu('M566 1060C580 1160 670 1206 780 1182C890 1154 980 1010 1006 840C940 1000 840 1100 720 1120C650 1126 590 1110 566 1060Z', POIL2),
     jambe(phase, 0), 
-    p(`M820 ${690}C740 ${680 + v} 680 ${640 - v} 590 ${670 + v}L640 ${716 + v}L580 ${760 - v}C680 ${770 + v} 760 740 840 750Z`, BLEU, 7), p('M800 672Q900 790 1060 730L1052 780Q900 840 790 730Z', BLEU, 7), e(700, 712, 7, 7, '#e9f0fa'), e(870, 764, 7, 7, '#e9f0fa'), e(960, 774, 7, 7, '#e9f0fa'), tete, brasC(phase, 0));
+    !foulard ? '' : p(`M820 ${690}C740 ${680 + v} 680 ${640 - v} 590 ${670 + v}L640 ${716 + v}L580 ${760 - v}C680 ${770 + v} 760 740 840 750Z`, BLEU, 7) + p('M800 672Q900 790 1060 730L1052 780Q900 840 790 730Z', BLEU, 7) + e(700, 712, 7, 7, '#e9f0fa') + e(870, 764, 7, 7, '#e9f0fa') + e(960, 774, 7, 7, '#e9f0fa'), tete, brasC(phase, 0));
 }
